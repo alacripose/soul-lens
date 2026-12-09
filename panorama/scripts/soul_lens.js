@@ -371,6 +371,210 @@
         setTile(parts.tile, parts.value, parts.note, "", "", false, "");
     }
 
+    // A property cell from the bake, looked up by its game key. The expanded block
+    // reads the same keys the card's own rows name, so a value here can be matched to
+    // the stock row above it instead of becoming a second, unrelated number.
+    function propValue(row, key) {
+        var list = (row && row.props) || [];
+        for (var i = 0; i < list.length; i += 1) {
+            if (list[i].k === key) return Number(list[i].v);
+        }
+        return null;
+    }
+
+    function property(row, key) {
+        var list = (row && row.props) || [];
+        for (var i = 0; i < list.length; i += 1) {
+            if (list[i].k === key) return list[i];
+        }
+        return null;
+    }
+
+    // The effective lines are hero base plus this item, never a bare item percentage
+    // pretending to be a total. A stat whose base the bake does not carry is not
+    // invented: the line is skipped and the property rows below still name it.
+    function effectiveLines(row, heroRow) {
+        var lines = [];
+        if (!row || !heroRow) return lines;
+        var base = heroRow.base || {};
+        var bonusHealth = propValue(row, "BonusHealth") || 0;
+        var baseHealth = propValue(row, "BonusBaseHealth") || 0;
+        var healthPct = propValue(row, "BonusHealthPercent") || 0;
+        if (typeof base.health === "number" && (bonusHealth || baseHealth || healthPct)) {
+            lines.push({ l: "Max Health",
+                v: String(Math.round(base.health * (1 + healthPct / 100) + bonusHealth + baseHealth)),
+                n: "base " + base.health + " · this item" });
+        }
+        var meleePct = propValue(row, "BonusMeleeDamagePercent") || 0;
+        var heavyFlat = propValue(row, "BonusHeavyMeleeDamage") || 0;
+        if (typeof base.light === "number" && meleePct) {
+            lines.push({ l: "Light Melee", v: String(Math.round(base.light * (1 + meleePct / 100))),
+                n: "base " + base.light + " · +" + meleePct + "%" });
+        }
+        if (typeof base.heavy === "number" && (meleePct || heavyFlat)) {
+            lines.push({ l: "Heavy Melee", v: String(Math.round(base.heavy * (1 + meleePct / 100) + heavyFlat)),
+                n: "base " + base.heavy + " · this item" });
+        }
+        var regen = propValue(row, "BonusHealthRegen") || 0;
+        if (typeof base.regen === "number" && regen) {
+            lines.push({ l: "Health Regen", v: (base.regen + regen).toFixed(1) + "/s",
+                n: "base " + base.regen + "/s · this item" });
+        }
+        // Weapon damage, fire rate and spirit are already property rows below, with
+        // their own per-point price. Repeating them here as "effective" lines would
+        // print one item number twice under two labels; only stats that need the
+        // hero's base to mean anything are derived above.
+        if (row.dps > 0) {
+            lines.push({ l: "Effective DPS", v: "×" + (1 + row.dps / 100).toFixed(2),
+                n: "standing · base ×1.00" });
+        }
+        return lines.slice(0, 6);
+    }
+
+    function setImage(panel, path) {
+        if (!panel || !path) return;
+        try { if (panel.SetImage) { panel.SetImage(path); return; } } catch (e) {}
+        try { panel.style.backgroundImage = 'url("' + path + '")'; } catch (e) {}
+    }
+
+    function setRowVisible(panel, visible) {
+        if (!panel) return;
+        try { panel.SetHasClass("SoulLensHidden", !visible); } catch (e) {}
+    }
+
+    // Panorama's JS predates String.repeat; three glyphs is a lookup, not a loop.
+    function arrowGlyphs(side, count) {
+        var glyph = side === "Good" ? "▲" : "▼";
+        return glyph + (count >= 2 ? glyph : "") + (count >= 3 ? glyph : "");
+    }
+
+    // The expanded block: effective stats first (hero base plus this item), then every
+    // labelled property the item carries, with its own per-point price when it has one.
+    // One auto-sized Label carries the whole table: nested fixed-size stat rows were
+    // the source of both the zero-height heading and the colliding value columns.
+    function renderDetail(block, row, heroRow, cost) {
+        var node = byId(block, "SoulLensDetailText");
+        var heading = byId(block, "SoulLensDetail");
+        if (!row) {
+            if (node) node.text = "";
+            setBlock(heading, false);
+            setBlock(node, false);
+            return;
+        }
+        var lines = effectiveLines(row, heroRow);
+        var props = (row && row.props) || [];
+        var rows = [];
+        for (var i = 0; i < lines.length; i += 1) {
+            rows.push(span("SoulLensStatName", lines[i].l) + " " +
+                span("SoulLensStatValue", lines[i].v) + " " +
+                span("SoulLensStatNote", lines[i].n));
+        }
+        var pairs = [];
+        for (var p = 0; p < props.length; p += 1) {
+            var prop = props[p];
+            pairs.push(span("SoulLensStatName", prop.label) + " " +
+                span("SoulLensStatValue", String(prop.v) + (prop.post || "")));
+        }
+        var packed = [];
+        for (var q = 0; q < pairs.length; q += 2) {
+            packed.push(pairs[q] + (pairs[q + 1] ? "   ·   " + pairs[q + 1] : ""));
+        }
+        var html = rows.concat(packed).join("<br/>");
+        if (node) node.text = html;
+        setBlock(heading, html !== "");
+        setBlock(node, html !== "");
+        if (html === "" && row) log("detail refused: item carries no labelled property");
+        void cost;
+    }
+
+    // The item's target-only properties. The target is the player's current imbue,
+    // not a baked choice: the live bake has no per-hero imbue slot, and the game card
+    // owns the actual target icon, so this block names the numbers that land on the
+    // target without inventing an ability or a slot.
+    function renderImbue(block, key, row) {
+        var heading = byId(block, "SoulLensImbue");
+        var name = byId(block, "SoulLensImbueName");
+        var note = byId(block, "SoulLensImbueNote");
+        var target = byId(block, "SoulLensImbueTarget");
+        if (!row || !row.imbue) {
+            setBlock(heading, false);
+            setBlock(name, false);
+            setBlock(target, false);
+            setBlock(note, false);
+            return;
+        }
+        setBlock(heading, true);
+        setBlock(name, true);
+        setBlock(target, true);
+        setBlock(note, true);
+        if (name) name.text = "The ability you imbue";
+        if (note) note.text = "target-only stats · live item asset";
+        var stats = (row.target_stats || []).slice(0, 3);
+        if (target) {
+            target.text = stats.length ? stats.map(function (item) {
+                return item.label + " " + item.v + (item.post || "");
+            }).join(" · ") : "no target-only properties";
+        }
+    }
+
+    // Two tiers, each up to three heroes, each hero with up to three arrows: the
+    // arrow count is the hero's place in that tier, so the strongest matchup is three
+    // arrows. The lift and its source are in the tooltip line above, not hidden.
+    function renderMatch(block, key, hero, heroRow) {
+        var wrap = byId(block, "SoulLensMatch");
+        if (!wrap) return;
+        if (!hero) {
+            setBlock(wrap, false);
+            setBlock(byId(block, "SoulLensMatchNote"), false);
+            setBlock(byId(block, "SoulLensGoodRow"), false);
+            setBlock(byId(block, "SoulLensBadRow"), false);
+            return;
+        }
+        setBlock(wrap, true);
+        var note = byId(block, "SoulLensMatchNote");
+        setBlock(note, true);
+        var pair = heroRow && heroRow.match ? heroRow.match[key] : null;
+        if (!pair) {
+            if (note) note.text = "no matchup rows for " + hero + " · live item-stats";
+            // The block keeps the head (it carries the refusal) and collapses both
+            // tiers, so a hero with no rows does not leave 92px of empty icon wells.
+            try { wrap.SetHasClass("SoulLensMatchEmpty", true); } catch (e) {}
+            for (var side = 0; side < 2; side += 1) {
+                setBlock(byId(block, side ? "SoulLensBadRow" : "SoulLensGoodRow"), false);
+                for (var slot = 1; slot <= 3; slot += 1) {
+                    setBlock(byId(block, (side ? "SoulLensBad" : "SoulLensGood") + slot), false);
+                }
+            }
+            return;
+        }
+        try { wrap.SetHasClass("SoulLensMatchEmpty", false); } catch (e) {}
+        setBlock(byId(block, "SoulLensGoodRow"), true);
+        setBlock(byId(block, "SoulLensBadRow"), true);
+        if (note) note.text = "win-rate lift vs enemy · live item-stats";
+        var groups = [["Good", pair.g || []], ["Bad", pair.b || []]];
+        for (var g = 0; g < groups.length; g += 1) {
+            var prefix = groups[g][0];
+            var entries = groups[g][1];
+            for (var index = 1; index <= 3; index += 1) {
+                var cell = byId(block, "SoulLens" + prefix + index);
+                var entry = entries[index - 1];
+                setBlock(cell, !!entry);
+                if (!cell || !entry) continue;
+                setImage(byId(cell, "SoulLens" + prefix + index + "Icon"), entry.i);
+                var arrow = byId(cell, "SoulLens" + prefix + index + "Arrow");
+                if (arrow) {
+                    var count = 3 - (index - 1);
+                    arrow.text = arrowGlyphs(prefix, count);
+                    try {
+                        arrow.SetHasClass("SoulLensUp", prefix === "Good");
+                        arrow.SetHasClass("SoulLensDown", prefix === "Bad");
+                    } catch (e) {}
+                }
+                try { cell.SetAttributeString("hint", entry.n + " · " + entry.l.toFixed(1) + "pp lift over " + entry.m + " matches"); } catch (e) {}
+            }
+        }
+    }
+
     // The sentence a native passive would carry: who the numbers are for, what the
     // item does for them, and what one point costs. It never states a figure that
     // the tile does not also carry.
@@ -403,6 +607,17 @@
         if (!row) {
             setBlock(block, false);
             for (var i = 0; i < ids.length; i += 1) clearTile(block, ids[i]);
+            // The three additions live outside the tile grid, so collapsing the
+            // section is not enough: an earlier hover's target, heroes and stat rows
+            // must not survive under an item the bake does not know.
+            setBlock(byId(block, "SoulLensImbue"), false);
+            setBlock(byId(block, "SoulLensImbueName"), false);
+            setBlock(byId(block, "SoulLensImbueTarget"), false);
+            setBlock(byId(block, "SoulLensImbueNote"), false);
+            setBlock(byId(block, "SoulLensMatch"), false);
+            setBlock(byId(block, "SoulLensMatchNote"), false);
+            setBlock(byId(block, "SoulLensDetail"), false);
+            setBlock(byId(block, "SoulLensDetailText"), false);
             return;
         }
         setBlock(block, true);
@@ -495,6 +710,14 @@
 
         var summary = byId(block, "SoulLensSummary");
         if (summary) summary.text = summaryLine(hero, reading, cost, minute);
+
+        // Three additions to the card: the item's measured imbue target, its two
+        // matchup tiers for this hero, and the expanded per-stat block that lives in
+        // the See Details layout. Each is its own read, so a refused one cannot take
+        // the stock rows above it with it.
+        try { renderImbue(block, key, row); } catch (e) { log("imbue refused: " + String(e)); }
+        try { renderMatch(block, key, hero, heroRow); } catch (e) { log("match refused: " + String(e)); }
+        try { renderDetail(block, row, heroRow, cost); } catch (e) { log("detail refused: " + String(e)); }
 
         // The card's own row groups two or three important attributes, and the
         // section uses the same split: four visible tiles keep the 2x2 shape, while

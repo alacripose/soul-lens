@@ -114,6 +114,264 @@
     font-size: 14px;
 }
 
+/* The additions below the tiles are Labels, so they carry their own height and can
+   never collapse onto the next line. The only Panels are the fixed hero tiles. */
+.SoulLensSectionLabel {
+    width: 100%;
+    margin-top: 8px;
+    padding-top: 6px;
+    border-top: 1px solid #FFFFFF18;
+    font-size: 13px;
+    font-weight: bold;
+    color: #CDCDCD;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.SoulLensLine {
+    width: 100%;
+    font-size: 14px;
+    color: colorCommonOffWhite;
+}
+
+.SoulLensTargetLine {
+    color: deadlockGreen;
+}
+
+.SoulLensFine {
+    width: 100%;
+    font-size: 11px;
+    color: #CDCDCD;
+    opacity: 0.45;
+}
+
+.SoulLensDetailText {
+    width: 100%;
+    font-size: 12px;
+    line-height: 17px;
+    color: #CDCDCD;
+}
+
+.SoulLensStatName {
+    color: #CDCDCD;
+}
+
+.SoulLensStatValue {
+    color: colorCommonOffWhite;
+    font-weight: bold;
+}
+
+.SoulLensStatNote {
+    color: #CDCDCD;
+    opacity: 0.45;
+    font-size: 10px;
+}
+
+/* The three additions below the tiles keep the card's own hierarchy: one small
+   uppercase heading per block, the same #CDCDCD ink, and the game's green/red only
+   for a direction (up arrow, down arrow, imbue target). */
+/* A Panorama panel has no height of its own. `fit-children` still left the
+   headings at zero rows in the game witness, so every block that must occupy
+   vertical space now carries an explicit pixel height. */
+.SoulLensSubHead {
+    width: 100%;
+    height: 28px;
+    flow-children: right;
+    margin-top: 8px;
+    border-top: 1px solid #FFFFFF18;
+}
+
+.SoulLensSubTitle {
+    height: 26px;
+    font-size: 13px;
+    font-weight: bold;
+    color: #CDCDCD;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    vertical-align: bottom;
+}
+
+.SoulLensMatchNote {
+    height: 24px;
+    font-size: 11px;
+    color: #CDCDCD;
+    opacity: 0.4;
+    margin-left: 8px;
+    vertical-align: bottom;
+}
+
+/* Imbue target: the ability's own art, its slot and name, then the stats the item
+   puts on that target. This is the measured most-common target, not a guess. */
+.SoulLensImbue {
+    width: 100%;
+    height: 78px;
+}
+
+.SoulLensImbueRow {
+    width: 100%;
+    height: 48px;
+    flow-children: right;
+    padding: 6px 0px 2px 0px;
+}
+
+.SoulLensImbueIcon {
+    width: 40px;
+    height: 40px;
+    margin-right: 10px;
+    background-size: 100% 100%;
+}
+
+.SoulLensImbueText {
+    flow-children: down;
+    height: 40px;
+    width: fill-parent-flow(1);
+}
+
+.SoulLensImbueName {
+    font-size: 16px;
+    font-weight: bold;
+    color: colorCommonOffWhite;
+}
+
+.SoulLensImbueTarget {
+    font-size: 13px;
+    color: deadlockGreen;
+}
+
+.SoulLensImbueNote {
+    font-size: 11px;
+    color: #CDCDCD;
+    opacity: 0.4;
+}
+
+/* Matchups: one row per tier, up to three heroes, each with one to three arrows.
+   The arrow count is the hero's place in the tier, so the strongest is three. */
+.SoulLensMatch {
+    width: 100%;
+    height: 128px;
+}
+
+/* No measured rows: keep the head (it says why) and collapse both tiers. */
+.SoulLensMatchEmpty {
+    height: 28px;
+}
+
+.SoulLensMatchRow {
+    width: 100%;
+    height: 58px;
+    flow-children: right;
+    margin-top: 4px;
+}
+
+.SoulLensMatchSide {
+    width: 96px;
+    font-size: 12px;
+    font-weight: bold;
+    vertical-align: middle;
+}
+
+.SoulLensUp {
+    color: deadlockGreen;
+}
+
+.SoulLensDown {
+    color: #FF6A6A;
+}
+
+.SoulLensMatchTier {
+    height: 58px;
+    flow-children: right;
+}
+
+.SoulLensMatchHero {
+    width: 46px;
+    height: 58px;
+    margin-right: 8px;
+    background-color: #00000060;
+}
+
+/* The hero portraits are square art; a 46x34 box stretched them. The arrow keeps
+   its own 12px row under a square 46px portrait. */
+.SoulLensMatchIcon {
+    width: 46px;
+    height: 46px;
+    background-size: 100% 100%;
+}
+
+.SoulLensMatchArrow {
+    width: 100%;
+    height: 12px;
+    text-align: center;
+    font-size: 11px;
+    font-weight: bold;
+}
+
+/* Effective stats: label, value, then the note naming what the value is made of
+   (hero base + item, or this item only). The expanded block is why the details
+   overlay exists; the compact card still carries only the six tiles. */
+.SoulLensDetail {
+    width: 100%;
+    height: fit-children;
+}
+
+.SoulLensDetailRows {
+    width: 100%;
+    height: fit-children;
+    flow-children: right-wrap;
+    margin-top: 2px;
+}
+
+.SoulLensDetailRow {
+    width: 100%;
+    height: 20px;
+    flow-children: right;
+}
+
+/* Property rows are two per line, so a twelve-property item plus six effective
+   lines fits inside the details card at 1080p. The note (per-point price) moves to
+   the row hint because a 190px half-row cannot hold three columns. */
+.SoulLensDetailHalf {
+    width: 49%;
+    height: 20px;
+    margin-right: 2px;
+}
+
+.SoulLensDetailHalf .SoulLensDetailLabel {
+    width: 100%;
+    font-size: 12px;
+}
+
+.SoulLensDetailHalf .SoulLensDetailValue {
+    width: 0px;
+    visibility: collapse;
+}
+
+.SoulLensDetailHalf .SoulLensDetailNote {
+    visibility: collapse;
+}
+
+.SoulLensDetailLabel {
+    width: 40%;
+    font-size: 13px;
+    color: #CDCDCD;
+}
+
+.SoulLensDetailValue {
+    width: 22%;
+    font-size: 13px;
+    font-weight: bold;
+    text-align: right;
+    color: colorCommonOffWhite;
+}
+
+.SoulLensDetailNote {
+    width: 38%;
+    font-size: 11px;
+    text-align: right;
+    color: #CDCDCD;
+    opacity: 0.4;
+}
+
 /* An empty tile is collapsed rather than printed as "none": the card never
    announces a stat the item does not have, and neither does this section. */
 .SoulLensHidden {

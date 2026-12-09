@@ -1,7 +1,7 @@
 {
  "schema": "soul-lens.provenance/1",
- "generated": "2026-11-22T17:33:14+00:00",
- "build": "6864",
+ "generated": "2026-11-24T05:59:01+00:00",
+ "build": "6865",
  "endpoints": {
   "items": "https://api.deadlock-api.com/v1/assets/items",
   "item_stats": "https://api.deadlock-api.com/v1/analytics/item-stats",
@@ -415,484 +415,484 @@
    "hero_id": 6,
    "url": "https://api.deadlock-api.com/v1/analytics/item-stats?hero_id=6",
    "cache": "data/cache/hero-6.json",
-   "sha256_16": "78625a520ad50df8",
+   "sha256_16": "335260bb07eca551",
    "baseline": {
-    "wins": 1182401,
-    "losses": 1089858,
-    "winrate": 52.0364
+    "wins": 1188541,
+    "losses": 1095895,
+    "winrate": 52.0278
    }
   },
   "apollo": {
    "hero_id": 77,
    "url": "https://api.deadlock-api.com/v1/analytics/item-stats?hero_id=77",
    "cache": "data/cache/hero-77.json",
-   "sha256_16": "118468363c43b131",
+   "sha256_16": "24420d1b1d44fa74",
    "baseline": {
-    "wins": 976782,
-    "losses": 997031,
-    "winrate": 49.4871
+    "wins": 973986,
+    "losses": 992747,
+    "winrate": 49.523
    }
   },
   "baba": {
    "hero_id": 88,
    "url": "https://api.deadlock-api.com/v1/analytics/item-stats?hero_id=88",
    "cache": "data/cache/hero-88.json",
-   "sha256_16": "b2e250a20646ba31",
+   "sha256_16": "7956b7d34391c00e",
    "baseline": {
-    "wins": 502968,
-    "losses": 413115,
-    "winrate": 54.9042
+    "wins": 496897,
+    "losses": 404819,
+    "winrate": 55.1057
    }
   },
   "bebop": {
    "hero_id": 15,
    "url": "https://api.deadlock-api.com/v1/analytics/item-stats?hero_id=15",
    "cache": "data/cache/hero-15.json",
-   "sha256_16": "914434dec7ad7854",
+   "sha256_16": "0663a50620822ec1",
    "baseline": {
-    "wins": 1302132,
-    "losses": 1387936,
-    "winrate": 48.4052
+    "wins": 1302503,
+    "losses": 1389398,
+    "winrate": 48.386
    }
   },
   "billy": {
    "hero_id": 72,
    "url": "https://api.deadlock-api.com/v1/analytics/item-stats?hero_id=72",
    "cache": "data/cache/hero-72.json",
-   "sha256_16": "2f89de7a02be7780",
+   "sha256_16": "cc2c9ce75b1b978c",
    "baseline": {
-    "wins": 1210430,
-    "losses": 1268779,
-    "winrate": 48.8232
+    "wins": 1220679,
+    "losses": 1277369,
+    "winrate": 48.8653
    }
   },
   "calico": {
    "hero_id": 16,
    "url": "https://api.deadlock-api.com/v1/analytics/item-stats?hero_id=16",
    "cache": "data/cache/hero-16.json",
-   "sha256_16": "6270ac5149f86f3f",
+   "sha256_16": "a44235ad05efefb5",
    "baseline": {
-    "wins": 517514,
-    "losses": 557900,
-    "winrate": 48.1223
+    "wins": 517278,
+    "losses": 558240,
+    "winrate": 48.0957
    }
   },
   "celeste": {
    "hero_id": 81,
    "url": "https://api.deadlock-api.com/v1/analytics/item-stats?hero_id=81",
    "cache": "data/cache/hero-81.json",
-   "sha256_16": "207fc80dc17f2234",
+   "sha256_16": "4d3c907ddd0ff81c",
    "baseline": {
-    "wins": 1042649,
-    "losses": 1138766,
-    "winrate": 47.7969
+    "wins": 1023644,
+    "losses": 1121682,
+    "winrate": 47.7151
    }
   },
   "deadman danny": {
    "hero_id": 78,
    "url": "https://api.deadlock-api.com/v1/analytics/item-stats?hero_id=78",
    "cache": "data/cache/hero-78.json",
-   "sha256_16": "ddb932998ffde7a8",
+   "sha256_16": "867b4cbe7f40d37e",
    "baseline": {
-    "wins": 1111024,
-    "losses": 982162,
-    "winrate": 53.0781
+    "wins": 1045734,
+    "losses": 914857,
+    "winrate": 53.3377
    }
   },
   "drifter": {
    "hero_id": 64,
    "url": "https://api.deadlock-api.com/v1/analytics/item-stats?hero_id=64",
    "cache": "data/cache/hero-64.json",
-   "sha256_16": "c6d602925d3b60c7",
+   "sha256_16": "4cff359d87249c03",
    "baseline": {
-    "wins": 1429464,
-    "losses": 1408593,
-    "winrate": 50.3677
+    "wins": 1429756,
+    "losses": 1411363,
+    "winrate": 50.3237
    }
   },
   "dynamo": {
    "hero_id": 11,
    "url": "https://api.deadlock-api.com/v1/analytics/item-stats?hero_id=11",
    "cache": "data/cache/hero-11.json",
-   "sha256_16": "031b13a93e68423e",
+   "sha256_16": "05fea3144ccda5ea",
    "baseline": {
-    "wins": 830005,
-    "losses": 781239,
-    "winrate": 51.5133
+    "wins": 834504,
+    "losses": 786901,
+    "winrate": 51.468
    }
   },
   "graves": {
    "hero_id": 76,
    "url": "https://api.deadlock-api.com/v1/analytics/item-stats?hero_id=76",
    "cache": "data/cache/hero-76.json",
-   "sha256_16": "4d18206a07a91031",
+   "sha256_16": "d1773a53036ac5a9",
    "baseline": {
-    "wins": 1716350,
-    "losses": 1276764,
-    "winrate": 57.3433
+    "wins": 1690566,
+    "losses": 1257543,
+    "winrate": 57.3441
    }
   },
   "grey talon": {
    "hero_id": 17,
    "url": "https://api.deadlock-api.com/v1/analytics/item-stats?hero_id=17",
    "cache": "data/cache/hero-17.json",
-   "sha256_16": "9921ce0938247baf",
+   "sha256_16": "8ea77aec07b6f6f8",
    "baseline": {
-    "wins": 626317,
-    "losses": 682954,
-    "winrate": 47.8371
+    "wins": 629402,
+    "losses": 684327,
+    "winrate": 47.9096
    }
   },
   "haze": {
    "hero_id": 13,
    "url": "https://api.deadlock-api.com/v1/analytics/item-stats?hero_id=13",
    "cache": "data/cache/hero-13.json",
-   "sha256_16": "46d03165554e7876",
+   "sha256_16": "1681c96202f89d62",
    "baseline": {
-    "wins": 1625268,
-    "losses": 1406244,
-    "winrate": 53.6125
+    "wins": 1608896,
+    "losses": 1387907,
+    "winrate": 53.6871
    }
   },
   "holliday": {
    "hero_id": 14,
    "url": "https://api.deadlock-api.com/v1/analytics/item-stats?hero_id=14",
    "cache": "data/cache/hero-14.json",
-   "sha256_16": "bd085c5a538e16f5",
+   "sha256_16": "29c1ff18816a3961",
    "baseline": {
-    "wins": 709755,
-    "losses": 772850,
-    "winrate": 47.8722
+    "wins": 721008,
+    "losses": 779021,
+    "winrate": 48.0663
    }
   },
   "infernus": {
    "hero_id": 1,
    "url": "https://api.deadlock-api.com/v1/analytics/item-stats?hero_id=1",
    "cache": "data/cache/hero-1.json",
-   "sha256_16": "93bae9f377ff6300",
+   "sha256_16": "8b10fdfe453ae806",
    "baseline": {
-    "wins": 1226845,
-    "losses": 1284242,
-    "winrate": 48.8571
+    "wins": 1213174,
+    "losses": 1272229,
+    "winrate": 48.812
    }
   },
   "ivy": {
    "hero_id": 20,
    "url": "https://api.deadlock-api.com/v1/analytics/item-stats?hero_id=20",
    "cache": "data/cache/hero-20.json",
-   "sha256_16": "932ce3af6cc5a899",
+   "sha256_16": "d90f5bd7bfc0440e",
    "baseline": {
-    "wins": 764201,
-    "losses": 696015,
-    "winrate": 52.3348
+    "wins": 766617,
+    "losses": 698871,
+    "winrate": 52.3114
    }
   },
   "kelvin": {
    "hero_id": 12,
    "url": "https://api.deadlock-api.com/v1/analytics/item-stats?hero_id=12",
    "cache": "data/cache/hero-12.json",
-   "sha256_16": "98a70cac5001cecf",
+   "sha256_16": "d118ba3fbe59c8b1",
    "baseline": {
-    "wins": 585047,
-    "losses": 474349,
-    "winrate": 55.2246
+    "wins": 597139,
+    "losses": 481303,
+    "winrate": 55.3705
    }
   },
   "lady geist": {
    "hero_id": 4,
    "url": "https://api.deadlock-api.com/v1/analytics/item-stats?hero_id=4",
    "cache": "data/cache/hero-4.json",
-   "sha256_16": "462e49e84444d450",
+   "sha256_16": "46454b17bfa96bcb",
    "baseline": {
-    "wins": 1168626,
-    "losses": 976418,
-    "winrate": 54.4803
+    "wins": 1209959,
+    "losses": 998819,
+    "winrate": 54.7796
    }
   },
   "lash": {
    "hero_id": 31,
    "url": "https://api.deadlock-api.com/v1/analytics/item-stats?hero_id=31",
    "cache": "data/cache/hero-31.json",
-   "sha256_16": "1e928b43136d27a9",
+   "sha256_16": "34de7f96d2c49ca2",
    "baseline": {
-    "wins": 1113437,
-    "losses": 1068099,
-    "winrate": 51.0391
+    "wins": 1111373,
+    "losses": 1063401,
+    "winrate": 51.1029
    }
   },
   "mcginnis": {
    "hero_id": 8,
    "url": "https://api.deadlock-api.com/v1/analytics/item-stats?hero_id=8",
    "cache": "data/cache/hero-8.json",
-   "sha256_16": "8e51db9a77284a63",
+   "sha256_16": "661cbf04473885e7",
    "baseline": {
-    "wins": 489897,
-    "losses": 486949,
-    "winrate": 50.1509
+    "wins": 494224,
+    "losses": 489586,
+    "winrate": 50.2357
    }
   },
   "mina": {
    "hero_id": 63,
    "url": "https://api.deadlock-api.com/v1/analytics/item-stats?hero_id=63",
    "cache": "data/cache/hero-63.json",
-   "sha256_16": "95bb3e6167682150",
+   "sha256_16": "8615fa637f9fb3a1",
    "baseline": {
-    "wins": 1162343,
-    "losses": 1435079,
-    "winrate": 44.7499
+    "wins": 1147636,
+    "losses": 1415300,
+    "winrate": 44.7782
    }
   },
   "mirage": {
    "hero_id": 52,
    "url": "https://api.deadlock-api.com/v1/analytics/item-stats?hero_id=52",
    "cache": "data/cache/hero-52.json",
-   "sha256_16": "756cf168a552be75",
+   "sha256_16": "65df4ff62cd69667",
    "baseline": {
-    "wins": 359835,
-    "losses": 466910,
-    "winrate": 43.5243
+    "wins": 358127,
+    "losses": 467428,
+    "winrate": 43.3802
    }
   },
   "mo krill": {
    "hero_id": 18,
    "url": "https://api.deadlock-api.com/v1/analytics/item-stats?hero_id=18",
    "cache": "data/cache/hero-18.json",
-   "sha256_16": "556d136a5391530f",
+   "sha256_16": "8ce28552cae8408a",
    "baseline": {
-    "wins": 569974,
-    "losses": 600949,
-    "winrate": 48.6773
+    "wins": 555074,
+    "losses": 590217,
+    "winrate": 48.4658
    }
   },
   "nurse harrow": {
    "hero_id": 87,
    "url": "https://api.deadlock-api.com/v1/analytics/item-stats?hero_id=87",
    "cache": "data/cache/hero-87.json",
-   "sha256_16": "257e5a8d8143cbec",
+   "sha256_16": "fb84e5e706a53204",
    "baseline": {
-    "wins": 1167505,
-    "losses": 1113102,
-    "winrate": 51.1927
+    "wins": 1061850,
+    "losses": 1012388,
+    "winrate": 51.1923
    }
   },
   "paige": {
    "hero_id": 67,
    "url": "https://api.deadlock-api.com/v1/analytics/item-stats?hero_id=67",
    "cache": "data/cache/hero-67.json",
-   "sha256_16": "a274cc4ec5309696",
+   "sha256_16": "071bdcd252eb705b",
    "baseline": {
-    "wins": 1120359,
-    "losses": 876449,
-    "winrate": 56.1075
+    "wins": 1114354,
+    "losses": 869294,
+    "winrate": 56.177
    }
   },
   "paradox": {
    "hero_id": 10,
    "url": "https://api.deadlock-api.com/v1/analytics/item-stats?hero_id=10",
    "cache": "data/cache/hero-10.json",
-   "sha256_16": "0542438463148d3c",
+   "sha256_16": "3c5364368a98b64e",
    "baseline": {
-    "wins": 953652,
-    "losses": 1087049,
-    "winrate": 46.7316
+    "wins": 969981,
+    "losses": 1101515,
+    "winrate": 46.8251
    }
   },
   "pocket": {
    "hero_id": 50,
    "url": "https://api.deadlock-api.com/v1/analytics/item-stats?hero_id=50",
    "cache": "data/cache/hero-50.json",
-   "sha256_16": "3a63df48dfa562d5",
+   "sha256_16": "e887c0ddea482ddf",
    "baseline": {
-    "wins": 564552,
-    "losses": 711305,
-    "winrate": 44.2488
+    "wins": 566638,
+    "losses": 713535,
+    "winrate": 44.2626
    }
   },
   "rat king": {
    "hero_id": 84,
    "url": "https://api.deadlock-api.com/v1/analytics/item-stats?hero_id=84",
    "cache": "data/cache/hero-84.json",
-   "sha256_16": "c0fe66ed8c9fa2d6",
+   "sha256_16": "09206cbcbdcca2a7",
    "baseline": {
-    "wins": 1711022,
-    "losses": 1405814,
-    "winrate": 54.8961
+    "wins": 1651685,
+    "losses": 1363672,
+    "winrate": 54.7758
    }
   },
   "rem": {
    "hero_id": 79,
    "url": "https://api.deadlock-api.com/v1/analytics/item-stats?hero_id=79",
    "cache": "data/cache/hero-79.json",
-   "sha256_16": "3d96f84e57c439fa",
+   "sha256_16": "fcc91cc2303c8c58",
    "baseline": {
-    "wins": 966583,
-    "losses": 1167801,
-    "winrate": 45.2863
+    "wins": 956505,
+    "losses": 1154676,
+    "winrate": 45.3066
    }
   },
   "seven": {
    "hero_id": 2,
    "url": "https://api.deadlock-api.com/v1/analytics/item-stats?hero_id=2",
    "cache": "data/cache/hero-2.json",
-   "sha256_16": "b8cbf32817c48995",
+   "sha256_16": "748d319c15c49027",
    "baseline": {
-    "wins": 1297784,
-    "losses": 1055863,
-    "winrate": 55.1393
+    "wins": 1287901,
+    "losses": 1044535,
+    "winrate": 55.217
    }
   },
   "shiv": {
    "hero_id": 19,
    "url": "https://api.deadlock-api.com/v1/analytics/item-stats?hero_id=19",
    "cache": "data/cache/hero-19.json",
-   "sha256_16": "4583e4ba89602e75",
+   "sha256_16": "243aa04c12b38d7f",
    "baseline": {
-    "wins": 893401,
-    "losses": 1095329,
-    "winrate": 44.9232
+    "wins": 899866,
+    "losses": 1103391,
+    "winrate": 44.9201
    }
   },
   "silver": {
    "hero_id": 80,
    "url": "https://api.deadlock-api.com/v1/analytics/item-stats?hero_id=80",
    "cache": "data/cache/hero-80.json",
-   "sha256_16": "2ae182246e2e44fe",
+   "sha256_16": "c79583e747b8ee12",
    "baseline": {
-    "wins": 996647,
-    "losses": 1160041,
-    "winrate": 46.2119
+    "wins": 989286,
+    "losses": 1151269,
+    "winrate": 46.2163
    }
   },
   "sinclair": {
    "hero_id": 60,
    "url": "https://api.deadlock-api.com/v1/analytics/item-stats?hero_id=60",
    "cache": "data/cache/hero-60.json",
-   "sha256_16": "166b235ee3a4890b",
+   "sha256_16": "a97685abf551c2f9",
    "baseline": {
-    "wins": 331619,
-    "losses": 409214,
-    "winrate": 44.763
+    "wins": 332719,
+    "losses": 410053,
+    "winrate": 44.7942
    }
   },
   "solomon": {
    "hero_id": 85,
    "url": "https://api.deadlock-api.com/v1/analytics/item-stats?hero_id=85",
    "cache": "data/cache/hero-85.json",
-   "sha256_16": "4915471847568a84",
+   "sha256_16": "8880120235db7daa",
    "baseline": {
-    "wins": 433556,
-    "losses": 485413,
-    "winrate": 47.1785
+    "wins": 420716,
+    "losses": 468061,
+    "winrate": 47.3365
    }
   },
   "the doorman": {
    "hero_id": 69,
    "url": "https://api.deadlock-api.com/v1/analytics/item-stats?hero_id=69",
    "cache": "data/cache/hero-69.json",
-   "sha256_16": "728f5aa4a54e21e3",
+   "sha256_16": "11953e59e5e022a2",
    "baseline": {
-    "wins": 538299,
-    "losses": 635591,
-    "winrate": 45.856
+    "wins": 542969,
+    "losses": 640385,
+    "winrate": 45.8839
    }
   },
   "venator": {
    "hero_id": 65,
    "url": "https://api.deadlock-api.com/v1/analytics/item-stats?hero_id=65",
    "cache": "data/cache/hero-65.json",
-   "sha256_16": "2cd5b4155f2418c6",
+   "sha256_16": "dd492d89fb3adde9",
    "baseline": {
-    "wins": 1319997,
-    "losses": 1534009,
-    "winrate": 46.2507
+    "wins": 1305499,
+    "losses": 1523475,
+    "winrate": 46.1474
    }
   },
   "victor": {
    "hero_id": 66,
    "url": "https://api.deadlock-api.com/v1/analytics/item-stats?hero_id=66",
    "cache": "data/cache/hero-66.json",
-   "sha256_16": "e58dd632b28c94ca",
+   "sha256_16": "007a1797c52f9802",
    "baseline": {
-    "wins": 1185855,
-    "losses": 1015462,
-    "winrate": 53.8703
+    "wins": 1171853,
+    "losses": 1006297,
+    "winrate": 53.8004
    }
   },
   "vindicta": {
    "hero_id": 3,
    "url": "https://api.deadlock-api.com/v1/analytics/item-stats?hero_id=3",
    "cache": "data/cache/hero-3.json",
-   "sha256_16": "7898b57b812d96b5",
+   "sha256_16": "de0dd655c191e115",
    "baseline": {
-    "wins": 1015217,
-    "losses": 1046581,
-    "winrate": 49.2394
+    "wins": 1003016,
+    "losses": 1032043,
+    "winrate": 49.2868
    }
   },
   "violet": {
    "hero_id": 86,
    "url": "https://api.deadlock-api.com/v1/analytics/item-stats?hero_id=86",
    "cache": "data/cache/hero-86.json",
-   "sha256_16": "68f44fa643406a7f",
+   "sha256_16": "f48afb18fd55c6f7",
    "baseline": {
-    "wins": 872362,
-    "losses": 902449,
-    "winrate": 49.1524
+    "wins": 795263,
+    "losses": 837646,
+    "winrate": 48.7022
    }
   },
   "viscous": {
    "hero_id": 35,
    "url": "https://api.deadlock-api.com/v1/analytics/item-stats?hero_id=35",
    "cache": "data/cache/hero-35.json",
-   "sha256_16": "ec65bb92fd47f12d",
+   "sha256_16": "90519abe2b361cd7",
    "baseline": {
-    "wins": 437760,
-    "losses": 513795,
-    "winrate": 46.0047
+    "wins": 438745,
+    "losses": 515538,
+    "winrate": 45.9764
    }
   },
   "vyper": {
    "hero_id": 58,
    "url": "https://api.deadlock-api.com/v1/analytics/item-stats?hero_id=58",
    "cache": "data/cache/hero-58.json",
-   "sha256_16": "ba27d6887bc28878",
+   "sha256_16": "0b41d9ae056034dd",
    "baseline": {
-    "wins": 452244,
-    "losses": 532584,
-    "winrate": 45.9211
+    "wins": 448420,
+    "losses": 528160,
+    "winrate": 45.9174
    }
   },
   "warden": {
    "hero_id": 25,
    "url": "https://api.deadlock-api.com/v1/analytics/item-stats?hero_id=25",
    "cache": "data/cache/hero-25.json",
-   "sha256_16": "679ae62839d3bfa1",
+   "sha256_16": "3e5085ffb8bd9829",
    "baseline": {
-    "wins": 547925,
-    "losses": 544924,
-    "winrate": 50.1373
+    "wins": 550909,
+    "losses": 544728,
+    "winrate": 50.2821
    }
   },
   "wraith": {
    "hero_id": 7,
    "url": "https://api.deadlock-api.com/v1/analytics/item-stats?hero_id=7",
    "cache": "data/cache/hero-7.json",
-   "sha256_16": "85f41dd5f988b85a",
+   "sha256_16": "769f8a00b0fdbacf",
    "baseline": {
-    "wins": 1215869,
-    "losses": 1211125,
-    "winrate": 50.0977
+    "wins": 1201761,
+    "losses": 1199224,
+    "winrate": 50.0528
    }
   },
   "yamato": {
    "hero_id": 27,
    "url": "https://api.deadlock-api.com/v1/analytics/item-stats?hero_id=27",
    "cache": "data/cache/hero-27.json",
-   "sha256_16": "ea0d903bcd86b8e7",
+   "sha256_16": "2748259f4fcd5f0c",
    "baseline": {
-    "wins": 876208,
-    "losses": 977539,
-    "winrate": 47.2669
+    "wins": 865371,
+    "losses": 965685,
+    "winrate": 47.2608
    }
   }
  }

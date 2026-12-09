@@ -1,6 +1,6 @@
 {
  "schema": "soul-lens.fixture/1",
- "recorded": "2026-11-22T15:15:00+00:00",
+ "recorded": "2026-11-24T05:59:25+00:00",
  "why": "recomputation source for the WPA row; recorded from the keyless analytics endpoint",
  "endpoints": {
   "hero_item_stats": "https://api.deadlock-api.com/v1/analytics/item-stats?hero_id=13",
@@ -9,18 +9,18 @@
  },
  "cache": {
   "file": "data/cache/hero-13.json",
-  "sha256": "46d03165554e78768c641bd234379c8d72f5621b4ce910a2c42c3bdd091989d6"
+  "sha256": "1681c96202f89d622d90642d59760ebc35e468299fb505897091bccc4dc3c4ff"
  },
  "hero": {
   "hero_id": 13,
   "name": "Haze",
   "baseline": {
-   "wins": 1625268,
-   "losses": 1406244,
-   "winrate": 53.6125
+   "wins": 1608896,
+   "losses": 1387907,
+   "winrate": 53.6871
   },
-  "wins": 1625268,
-  "losses": 1406244
+  "wins": 1608896,
+  "losses": 1387907
  },
  "items": [
   {
@@ -28,130 +28,130 @@
    "name": "Improved Spirit",
    "class_name": "upgrade_soaring_spirit",
    "cost": 1600,
-   "wins": 89498,
-   "losses": 74776,
-   "matches": 164274,
-   "avg_buy_time_s": 1061.0147010482488
+   "wins": 89605,
+   "losses": 74528,
+   "matches": 164133,
+   "avg_buy_time_s": 1071.8991976019447
   },
   {
    "item_id": 26002154,
    "name": "Melee Charge",
    "class_name": "upgrade_melee_charge",
    "cost": 1600,
-   "wins": 3708,
-   "losses": 4434,
-   "matches": 8142,
-   "avg_buy_time_s": 711.9735937116187
+   "wins": 3688,
+   "losses": 4469,
+   "matches": 8157,
+   "avg_buy_time_s": 708.95807282089
   },
   {
    "item_id": 84321454,
    "name": "Quicksilver Reload",
    "class_name": "upgrade_quick_silver",
    "cost": 1600,
-   "wins": 196130,
-   "losses": 154545,
-   "matches": 350675,
-   "avg_buy_time_s": 1057.3166835388893
+   "wins": 198442,
+   "losses": 155445,
+   "matches": 353887,
+   "avg_buy_time_s": 1068.682918558749
   },
   {
    "item_id": 98582110,
    "name": "Stalker",
    "class_name": "upgrade_weapon_backstabber",
    "cost": 1600,
-   "wins": 6366,
-   "losses": 6398,
-   "matches": 12764,
-   "avg_buy_time_s": 965.3259949858979
+   "wins": 6263,
+   "losses": 6298,
+   "matches": 12561,
+   "avg_buy_time_s": 968.4218613167742
   },
   {
    "item_id": 112198670,
    "name": "Spirit Shielding",
    "class_name": "upgrade_spirit_bubble",
    "cost": 1600,
-   "wins": 61007,
-   "losses": 57171,
-   "matches": 118178,
-   "avg_buy_time_s": 1042.4927228418148
+   "wins": 61672,
+   "losses": 57747,
+   "matches": 119419,
+   "avg_buy_time_s": 1026.4929533826275
   },
   {
    "item_id": 334300056,
    "name": "Stamina Mastery",
    "class_name": "upgrade_superior_stamina",
    "cost": 3200,
-   "wins": 59000,
-   "losses": 55012,
-   "matches": 114012,
-   "avg_buy_time_s": 1487.107699189559
+   "wins": 57572,
+   "losses": 53727,
+   "matches": 111299,
+   "avg_buy_time_s": 1487.3216920187963
   },
   {
    "item_id": 339443430,
    "name": "Frenzy",
    "class_name": "upgrade_fervor",
    "cost": 6400,
-   "wins": 54666,
-   "losses": 31513,
-   "matches": 86179,
-   "avg_buy_time_s": 2245.9093746736444
+   "wins": 53887,
+   "losses": 30925,
+   "matches": 84812,
+   "avg_buy_time_s": 2249.77081073433
   },
   {
    "item_id": 343572757,
    "name": "Spirit Burn",
    "class_name": "upgrade_spirit_burn",
    "cost": 6400,
-   "wins": 3114,
-   "losses": 2279,
-   "matches": 5393,
-   "avg_buy_time_s": 2166.0828852215836
+   "wins": 3143,
+   "losses": 2317,
+   "matches": 5460,
+   "avg_buy_time_s": 2170.5102564102563
   },
   {
    "item_id": 365620721,
    "name": "Glass Cannon",
    "class_name": "upgrade_glass_cannon",
    "cost": 6400,
-   "wins": 132885,
-   "losses": 79538,
-   "matches": 212423,
-   "avg_buy_time_s": 1850.9653239056036
+   "wins": 132021,
+   "losses": 79234,
+   "matches": 211255,
+   "avg_buy_time_s": 1850.9694113748787
   },
   {
    "item_id": 380806748,
    "name": "Compress Cooldown",
    "class_name": "upgrade_magic_tempo",
    "cost": 1600,
-   "wins": 24617,
-   "losses": 22350,
-   "matches": 46967,
-   "avg_buy_time_s": 1203.7255519833075
+   "wins": 24241,
+   "losses": 22035,
+   "matches": 46276,
+   "avg_buy_time_s": 1206.4223139424323
   },
   {
    "item_id": 381961617,
    "name": "Active Reload",
    "class_name": "upgrade_active_reload",
    "cost": 1600,
-   "wins": 1176755,
-   "losses": 1016887,
-   "matches": 2193642,
-   "avg_buy_time_s": 497.40348197198995
+   "wins": 1153116,
+   "losses": 994874,
+   "matches": 2147990,
+   "avg_buy_time_s": 496.4721088087002
   },
   {
    "item_id": 393974127,
    "name": "Slowing Bullets",
    "class_name": "upgrade_slowing_bullets",
    "cost": 1600,
-   "wins": 66280,
-   "losses": 63028,
-   "matches": 129308,
-   "avg_buy_time_s": 1187.9201054845794
+   "wins": 64395,
+   "losses": 61007,
+   "matches": 125402,
+   "avg_buy_time_s": 1186.325736431636
   },
   {
    "item_id": 395867183,
    "name": "Mystic Shot",
    "class_name": "upgrade_crackshot",
    "cost": 1600,
-   "wins": 13667,
-   "losses": 15088,
-   "matches": 28755,
-   "avg_buy_time_s": 1256.9684576595375
+   "wins": 13111,
+   "losses": 14346,
+   "matches": 27457,
+   "avg_buy_time_s": 1256.7178133080818
   },
   {
    "item_id": 395944548,
@@ -159,729 +159,729 @@
    "class_name": "upgrade_tech_damage_pulse",
    "cost": 3200,
    "wins": 794,
-   "losses": 843,
-   "matches": 1637,
-   "avg_buy_time_s": 1650.4618204031765
+   "losses": 851,
+   "matches": 1645,
+   "avg_buy_time_s": 1652.3562310030395
   },
   {
    "item_id": 465043967,
    "name": "Spirit Strike",
    "class_name": "upgrade_acolytes_glove",
    "cost": 800,
-   "wins": 3017,
-   "losses": 3713,
-   "matches": 6730,
-   "avg_buy_time_s": 529.8793462109955
+   "wins": 2966,
+   "losses": 3699,
+   "matches": 6665,
+   "avg_buy_time_s": 526.1108777194298
   },
   {
    "item_id": 493591231,
    "name": "Lightning Scroll",
    "class_name": "upgrade_ultimate_burst",
    "cost": 6400,
-   "wins": 2896,
-   "losses": 2026,
-   "matches": 4922,
-   "avg_buy_time_s": 2154.8317757009345
+   "wins": 2869,
+   "losses": 2014,
+   "matches": 4883,
+   "avg_buy_time_s": 2153.429449109154
   },
   {
    "item_id": 499683006,
    "name": "Bullet Lifesteal",
    "class_name": "upgrade_vampire",
    "cost": 1600,
-   "wins": 1088963,
-   "losses": 931515,
-   "matches": 2020478,
-   "avg_buy_time_s": 849.0396980318519
+   "wins": 1079880,
+   "losses": 920047,
+   "matches": 1999927,
+   "avg_buy_time_s": 849.1105410347477
   },
   {
    "item_id": 600033864,
    "name": "Majestic Leap",
    "class_name": "upgrade_rocket_booster",
    "cost": 3200,
-   "wins": 320,
-   "losses": 302,
-   "matches": 622,
-   "avg_buy_time_s": 1625.75884244373
+   "wins": 319,
+   "losses": 297,
+   "matches": 616,
+   "avg_buy_time_s": 1625.1737012987012
   },
   {
    "item_id": 619484391,
    "name": "Silence Wave",
    "class_name": "upgrade_targeted_silence",
    "cost": 3200,
-   "wins": 28759,
-   "losses": 26206,
-   "matches": 54965,
-   "avg_buy_time_s": 1126.257545710907
+   "wins": 28141,
+   "losses": 25624,
+   "matches": 53765,
+   "avg_buy_time_s": 1126.3405003254907
   },
   {
    "item_id": 630839635,
    "name": "Echo Shard",
    "class_name": "upgrade_ability_power_shard",
    "cost": 6400,
-   "wins": 10655,
-   "losses": 7494,
-   "matches": 18149,
-   "avg_buy_time_s": 1850.645379910739
+   "wins": 10804,
+   "losses": 7590,
+   "matches": 18394,
+   "avg_buy_time_s": 1866.1503751223224
   },
   {
    "item_id": 668299740,
    "name": "Rapid Rounds",
    "class_name": "upgrade_rapid_rounds",
    "cost": 800,
-   "wins": 1431862,
-   "losses": 1239771,
-   "matches": 2671633,
-   "avg_buy_time_s": 229.053971110553
+   "wins": 1416927,
+   "losses": 1222732,
+   "matches": 2639659,
+   "avg_buy_time_s": 228.9637017508701
   },
   {
    "item_id": 673001892,
    "name": "Armor Piercer",
    "class_name": "upgrade_aprounds",
    "cost": 6400,
-   "wins": 203830,
-   "losses": 134824,
-   "matches": 338654,
-   "avg_buy_time_s": 2194.057388957461
+   "wins": 206299,
+   "losses": 135979,
+   "matches": 342278,
+   "avg_buy_time_s": 2195.9641899274857
   },
   {
    "item_id": 677738769,
    "name": "Refresher",
    "class_name": "upgrade_ability_refresher",
    "cost": 6400,
-   "wins": 7483,
-   "losses": 6413,
-   "matches": 13896,
-   "avg_buy_time_s": 2416.1060736902705
+   "wins": 7543,
+   "losses": 6441,
+   "matches": 13984,
+   "avg_buy_time_s": 2417.6199942791764
   },
   {
    "item_id": 690458959,
    "name": "Express Shot",
    "class_name": "upgrade_express_shot",
    "cost": 3200,
-   "wins": 8786,
-   "losses": 9476,
-   "matches": 18262,
-   "avg_buy_time_s": 1420.4099222429088
+   "wins": 8566,
+   "losses": 9131,
+   "matches": 17697,
+   "avg_buy_time_s": 1429.7980448663616
   },
   {
    "item_id": 709540378,
    "name": "Cultist Sacrifice",
    "class_name": "upgrade_non_player_bonus_sacrifice",
    "cost": 3200,
-   "wins": 23463,
-   "losses": 23375,
-   "matches": 46838,
-   "avg_buy_time_s": 841.3003757632691
+   "wins": 22950,
+   "losses": 22895,
+   "matches": 45845,
+   "avg_buy_time_s": 842.8821245501146
   },
   {
    "item_id": 710436191,
    "name": "Capacitor",
    "class_name": "upgrade_capacitor",
    "cost": 6400,
-   "wins": 686158,
-   "losses": 518305,
-   "matches": 1204463,
-   "avg_buy_time_s": 1638.325183920137
+   "wins": 693616,
+   "losses": 523395,
+   "matches": 1217011,
+   "avg_buy_time_s": 1632.710151346208
   },
   {
    "item_id": 754480263,
    "name": "Mystic Expansion",
    "class_name": "upgrade_magic_reach",
    "cost": 800,
-   "wins": 11423,
-   "losses": 11028,
-   "matches": 22451,
-   "avg_buy_time_s": 1091.0527370718453
+   "wins": 11263,
+   "losses": 10897,
+   "matches": 22160,
+   "avg_buy_time_s": 1092.0928249097474
   },
   {
    "item_id": 787198704,
    "name": "Rapid Recharge",
    "class_name": "upgrade_rapid_recharge",
    "cost": 3200,
-   "wins": 220058,
-   "losses": 153539,
-   "matches": 373597,
-   "avg_buy_time_s": 1690.9442607943854
+   "wins": 227097,
+   "losses": 157319,
+   "matches": 384416,
+   "avg_buy_time_s": 1694.9597805502372
   },
   {
    "item_id": 800008313,
    "name": "Crushing Fists",
    "class_name": "upgrade_crushing_fists",
    "cost": 6400,
-   "wins": 2509,
-   "losses": 2579,
-   "matches": 5088,
-   "avg_buy_time_s": 1656.2920597484276
+   "wins": 2494,
+   "losses": 2605,
+   "matches": 5099,
+   "avg_buy_time_s": 1658.8562463228084
   },
   {
    "item_id": 805079544,
    "name": "Weapon Shielding",
    "class_name": "upgrade_weapon_shielding",
    "cost": 1600,
-   "wins": 9645,
-   "losses": 10550,
-   "matches": 20195,
-   "avg_buy_time_s": 1261.0041099282
+   "wins": 9233,
+   "losses": 10091,
+   "matches": 19324,
+   "avg_buy_time_s": 1260.7495342579175
   },
   {
    "item_id": 811521119,
    "name": "Tesla Bullets",
    "class_name": "upgrade_chain_lightning",
    "cost": 3200,
-   "wins": 758711,
-   "losses": 632757,
-   "matches": 1391468,
-   "avg_buy_time_s": 1198.6720442008009
+   "wins": 762761,
+   "losses": 633951,
+   "matches": 1396712,
+   "avg_buy_time_s": 1191.5537612621642
   },
   {
    "item_id": 857669956,
    "name": "Guardian Ward",
    "class_name": "upgrade_guardian_ward",
    "cost": 1600,
-   "wins": 671,
-   "losses": 700,
-   "matches": 1371,
-   "avg_buy_time_s": 1540.7469000729395
+   "wins": 648,
+   "losses": 676,
+   "matches": 1324,
+   "avg_buy_time_s": 1527.773413897281
   },
   {
    "item_id": 865846625,
    "name": "Leech",
    "class_name": "upgrade_damage_recycler",
    "cost": 6400,
-   "wins": 130086,
-   "losses": 92091,
-   "matches": 222177,
-   "avg_buy_time_s": 1851.5929596672922
+   "wins": 132828,
+   "losses": 93670,
+   "matches": 226498,
+   "avg_buy_time_s": 1853.066305221238
   },
   {
    "item_id": 865958998,
    "name": "Veil Walker",
    "class_name": "upgrade_veil_walker",
    "cost": 3200,
-   "wins": 18328,
-   "losses": 16633,
-   "matches": 34961,
-   "avg_buy_time_s": 860.4140613826836
+   "wins": 16952,
+   "losses": 15440,
+   "matches": 32392,
+   "avg_buy_time_s": 867.5994072610521
   },
   {
    "item_id": 876563814,
    "name": "Spirit Lifesteal",
    "class_name": "upgrade_health_stealing_magic",
    "cost": 1600,
-   "wins": 106901,
-   "losses": 75973,
-   "matches": 182874,
-   "avg_buy_time_s": 1421.1615647932456
+   "wins": 113321,
+   "losses": 80015,
+   "matches": 193336,
+   "avg_buy_time_s": 1420.5126101708943
   },
   {
    "item_id": 915014646,
    "name": "Transcendent Cooldown",
    "class_name": "upgrade_transcendent_cooldown",
    "cost": 6400,
-   "wins": 21253,
-   "losses": 15213,
-   "matches": 36466,
-   "avg_buy_time_s": 2034.2490264904295
+   "wins": 21244,
+   "losses": 15195,
+   "matches": 36439,
+   "avg_buy_time_s": 2036.7580065314635
   },
   {
    "item_id": 951866250,
    "name": "Indomitable",
    "class_name": "upgrade_auto_cleanse",
    "cost": 6400,
-   "wins": 76119,
-   "losses": 51481,
-   "matches": 127600,
-   "avg_buy_time_s": 2071.145485893417
+   "wins": 75988,
+   "losses": 51478,
+   "matches": 127466,
+   "avg_buy_time_s": 2072.5059074576748
   },
   {
    "item_id": 968099481,
    "name": "Extra Spirit",
    "class_name": "upgrade_improved_spirit",
    "cost": 800,
-   "wins": 1211395,
-   "losses": 1047180,
-   "matches": 2258575,
-   "avg_buy_time_s": 250.39832947765737
+   "wins": 1204438,
+   "losses": 1037742,
+   "matches": 2242180,
+   "avg_buy_time_s": 247.85221837675834
   },
   {
    "item_id": 989206714,
    "name": "Blood Tribute",
    "class_name": "upgrade_blood_tribute",
    "cost": 3200,
-   "wins": 15991,
-   "losses": 13197,
-   "matches": 29188,
-   "avg_buy_time_s": 1628.9703302727148
+   "wins": 14972,
+   "losses": 12293,
+   "matches": 27265,
+   "avg_buy_time_s": 1642.9728222996516
   },
   {
    "item_id": 1009965641,
    "name": "Monster Rounds",
    "class_name": "upgrade_non_player_bonus",
    "cost": 800,
-   "wins": 83152,
-   "losses": 80231,
-   "matches": 163383,
-   "avg_buy_time_s": 369.343377217948
+   "wins": 81305,
+   "losses": 78176,
+   "matches": 159481,
+   "avg_buy_time_s": 370.166634269913
   },
   {
    "item_id": 1047818222,
    "name": "Debuff Reducer",
    "class_name": "upgrade_debuff_reducer",
    "cost": 1600,
-   "wins": 155251,
-   "losses": 120235,
-   "matches": 275486,
-   "avg_buy_time_s": 1755.8953957732879
+   "wins": 154319,
+   "losses": 119092,
+   "matches": 273411,
+   "avg_buy_time_s": 1757.999041735702
   },
   {
    "item_id": 1055679805,
    "name": "Vampiric Burst",
    "class_name": "upgrade_surging_power",
    "cost": 6400,
-   "wins": 621288,
-   "losses": 465766,
-   "matches": 1087054,
-   "avg_buy_time_s": 1754.8899879858775
+   "wins": 613989,
+   "losses": 459955,
+   "matches": 1073944,
+   "avg_buy_time_s": 1758.445032515662
   },
   {
    "item_id": 1102081447,
    "name": "Mystic Slow",
    "class_name": "upgrade_magic_slow",
    "cost": 1600,
-   "wins": 3395,
-   "losses": 3079,
-   "matches": 6474,
-   "avg_buy_time_s": 1325.196014828545
+   "wins": 3389,
+   "losses": 3053,
+   "matches": 6442,
+   "avg_buy_time_s": 1325.2649798199318
   },
   {
    "item_id": 1113837674,
    "name": "Silencer",
    "class_name": "upgrade_proc_silence",
    "cost": 6400,
-   "wins": 714550,
-   "losses": 425419,
-   "matches": 1139969,
-   "avg_buy_time_s": 1926.7610636780473
+   "wins": 711933,
+   "losses": 424741,
+   "matches": 1136674,
+   "avg_buy_time_s": 1926.1344668744073
   },
   {
    "item_id": 1144549437,
    "name": "Spirit Shredder",
    "class_name": "upgrade_tech_defense_shredders",
    "cost": 1600,
-   "wins": 3970,
-   "losses": 4227,
-   "matches": 8197,
-   "avg_buy_time_s": 1281.8903257289253
+   "wins": 3956,
+   "losses": 4148,
+   "matches": 8104,
+   "avg_buy_time_s": 1277.856490621915
   },
   {
    "item_id": 1150006784,
    "name": "Arcane Surge",
    "class_name": "upgrade_arcane_surge",
    "cost": 1600,
-   "wins": 1287,
-   "losses": 1542,
-   "matches": 2829,
-   "avg_buy_time_s": 1193.932131495228
+   "wins": 1264,
+   "losses": 1480,
+   "matches": 2744,
+   "avg_buy_time_s": 1194.4438775510205
   },
   {
    "item_id": 1152158042,
    "name": "Vortex Web",
    "class_name": "upgrade_aoe_root",
    "cost": 6400,
-   "wins": 5683,
-   "losses": 4214,
-   "matches": 9897,
-   "avg_buy_time_s": 2360.1736889966655
+   "wins": 5635,
+   "losses": 4203,
+   "matches": 9838,
+   "avg_buy_time_s": 2359.1741207562513
   },
   {
    "item_id": 1193964439,
    "name": "Greater Expansion",
    "class_name": "upgrade_tech_range",
    "cost": 3200,
-   "wins": 9776,
-   "losses": 8279,
-   "matches": 18055,
-   "avg_buy_time_s": 1693.655663251177
+   "wins": 9727,
+   "losses": 8299,
+   "matches": 18026,
+   "avg_buy_time_s": 1696.0960834350383
   },
   {
    "item_id": 1219329868,
    "name": "Spirit Sap",
    "class_name": "upgrade_spirit_sap",
    "cost": 1600,
-   "wins": 7832,
-   "losses": 6503,
-   "matches": 14335,
-   "avg_buy_time_s": 1415.5461457970002
+   "wins": 7706,
+   "losses": 6376,
+   "matches": 14082,
+   "avg_buy_time_s": 1416.2481181650335
   },
   {
    "item_id": 1235347618,
    "name": "Battle Vest",
    "class_name": "upgrade_regenerating_bullet_shield",
    "cost": 1600,
-   "wins": 420011,
-   "losses": 347366,
-   "matches": 767377,
-   "avg_buy_time_s": 756.4827249187817
+   "wins": 442143,
+   "losses": 364433,
+   "matches": 806576,
+   "avg_buy_time_s": 749.786465255599
   },
   {
    "item_id": 1250307611,
    "name": "Juggernaut",
    "class_name": "upgrade_juggernaut",
    "cost": 6400,
-   "wins": 101554,
-   "losses": 71325,
-   "matches": 172879,
-   "avg_buy_time_s": 2014.6439937759935
+   "wins": 102120,
+   "losses": 71827,
+   "matches": 173947,
+   "avg_buy_time_s": 2006.1045663334235
   },
   {
    "item_id": 1252627263,
    "name": "Lifestrike",
    "class_name": "upgrade_boxing_glove",
    "cost": 3200,
-   "wins": 2413,
-   "losses": 2915,
-   "matches": 5328,
-   "avg_buy_time_s": 1200.5448573573574
+   "wins": 2373,
+   "losses": 2925,
+   "matches": 5298,
+   "avg_buy_time_s": 1203.2833144582862
   },
   {
    "item_id": 1254091416,
    "name": "Knockdown",
    "class_name": "upgrade_target_stun",
    "cost": 3200,
-   "wins": 15566,
-   "losses": 19409,
-   "matches": 34975,
-   "avg_buy_time_s": 1644.4595282344533
+   "wins": 15411,
+   "losses": 19347,
+   "matches": 34758,
+   "avg_buy_time_s": 1646.8080729616204
   },
   {
    "item_id": 1282141666,
    "name": "Siphon Bullets",
    "class_name": "upgrade_siphon_bullets",
    "cost": 6400,
-   "wins": 398946,
-   "losses": 239443,
-   "matches": 638389,
-   "avg_buy_time_s": 2003.2154595395598
+   "wins": 394526,
+   "losses": 236803,
+   "matches": 631329,
+   "avg_buy_time_s": 2007.1330669112301
   },
   {
    "item_id": 1292979587,
    "name": "Surge of Power",
    "class_name": "upgrade_magic_storm",
    "cost": 3200,
-   "wins": 1090634,
-   "losses": 917422,
-   "matches": 2008056,
-   "avg_buy_time_s": 1008.1954955439489
+   "wins": 1087713,
+   "losses": 912421,
+   "matches": 2000134,
+   "avg_buy_time_s": 1008.5333812634553
   },
   {
    "item_id": 1342610602,
    "name": "Close Quarters",
    "class_name": "upgrade_close_range",
    "cost": 800,
-   "wins": 30161,
-   "losses": 29052,
-   "matches": 59213,
-   "avg_buy_time_s": 577.9290527417966
+   "wins": 29654,
+   "losses": 28557,
+   "matches": 58211,
+   "avg_buy_time_s": 578.0196011063201
   },
   {
    "item_id": 1371725689,
    "name": "Phantom Strike",
    "class_name": "upgrade_phantom_strike",
    "cost": 6400,
-   "wins": 2592,
-   "losses": 1914,
-   "matches": 4506,
-   "avg_buy_time_s": 2065.1666666666665
+   "wins": 2605,
+   "losses": 1941,
+   "matches": 4546,
+   "avg_buy_time_s": 2067.7212934447866
   },
   {
    "item_id": 1378931225,
    "name": "Metal Skin",
    "class_name": "upgrade_metal_skin",
    "cost": 3200,
-   "wins": 10998,
-   "losses": 15483,
-   "matches": 26481,
-   "avg_buy_time_s": 1851.6796193497225
+   "wins": 10815,
+   "losses": 15294,
+   "matches": 26109,
+   "avg_buy_time_s": 1852.9071967520779
   },
   {
    "item_id": 1396247347,
    "name": "Lucky Shot",
    "class_name": "upgrade_critshot",
    "cost": 6400,
-   "wins": 544859,
-   "losses": 330360,
-   "matches": 875219,
-   "avg_buy_time_s": 1860.8070025902089
+   "wins": 536540,
+   "losses": 324871,
+   "matches": 861411,
+   "avg_buy_time_s": 1865.860619379135
   },
   {
    "item_id": 1409190604,
    "name": "Fury Trance",
    "class_name": "upgrade_fury_trance",
    "cost": 3200,
-   "wins": 123619,
-   "losses": 119595,
-   "matches": 243214,
-   "avg_buy_time_s": 1250.3775399442466
+   "wins": 121447,
+   "losses": 117549,
+   "matches": 238996,
+   "avg_buy_time_s": 1248.3220053892114
   },
   {
    "item_id": 1414025773,
    "name": "Counterspell",
    "class_name": "upgrade_counterspell",
    "cost": 3200,
-   "wins": 32602,
-   "losses": 32252,
-   "matches": 64854,
-   "avg_buy_time_s": 1605.2306411323896
+   "wins": 32215,
+   "losses": 31733,
+   "matches": 63948,
+   "avg_buy_time_s": 1604.3396509664103
   },
   {
    "item_id": 1414319208,
    "name": "Berserker",
    "class_name": "upgrade_berserker",
    "cost": 3200,
-   "wins": 2086,
-   "losses": 2001,
-   "matches": 4087,
-   "avg_buy_time_s": 1646.9393197944703
+   "wins": 1999,
+   "losses": 1926,
+   "matches": 3925,
+   "avg_buy_time_s": 1651.7510828025477
   },
   {
    "item_id": 1427630806,
    "name": "Healing Tempo",
    "class_name": "upgrade_healbuff",
    "cost": 6400,
-   "wins": 35840,
-   "losses": 20284,
-   "matches": 56124,
-   "avg_buy_time_s": 2143.112091084028
+   "wins": 34086,
+   "losses": 19227,
+   "matches": 53313,
+   "avg_buy_time_s": 2148.763528595277
   },
   {
    "item_id": 1437614329,
    "name": "Melee Lifesteal",
    "class_name": "upgrade_lifestrike_gauntlets",
    "cost": 800,
-   "wins": 3799,
-   "losses": 4729,
-   "matches": 8528,
-   "avg_buy_time_s": 460.49495778611634
+   "wins": 3718,
+   "losses": 4680,
+   "matches": 8398,
+   "avg_buy_time_s": 457.4181948082877
   },
   {
    "item_id": 1439347412,
    "name": "Mystic Regeneration",
    "class_name": "upgrade_mystic_regeneration",
    "cost": 800,
-   "wins": 2726,
-   "losses": 2945,
-   "matches": 5671,
-   "avg_buy_time_s": 844.1116205254805
+   "wins": 2631,
+   "losses": 2821,
+   "matches": 5452,
+   "avg_buy_time_s": 845.3294203961849
   },
   {
    "item_id": 1548066885,
    "name": "Extended Magazine",
    "class_name": "upgrade_clip_size",
    "cost": 800,
-   "wins": 563678,
-   "losses": 480799,
-   "matches": 1044477,
-   "avg_buy_time_s": 299.8120695812354
+   "wins": 550779,
+   "losses": 468593,
+   "matches": 1019372,
+   "avg_buy_time_s": 299.1186102816244
   },
   {
    "item_id": 1644605047,
    "name": "Reactive Barrier",
    "class_name": "upgrade_vex_barrier",
    "cost": 1600,
-   "wins": 60675,
-   "losses": 53850,
-   "matches": 114525,
-   "avg_buy_time_s": 1406.2756516044533
+   "wins": 59654,
+   "losses": 52814,
+   "matches": 112468,
+   "avg_buy_time_s": 1411.6387861436142
   },
   {
    "item_id": 1662311306,
    "name": "Divine Barrier",
    "class_name": "upgrade_divine_barrier",
    "cost": 6400,
-   "wins": 868,
-   "losses": 658,
-   "matches": 1526,
-   "avg_buy_time_s": 2293.8342070773265
+   "wins": 860,
+   "losses": 649,
+   "matches": 1509,
+   "avg_buy_time_s": 2294.9436713055
   },
   {
    "item_id": 1672893796,
    "name": "Grit",
    "class_name": "upgrade_grit",
    "cost": 800,
-   "wins": 86885,
-   "losses": 75137,
-   "matches": 162022,
-   "avg_buy_time_s": 847.0650035180407
+   "wins": 86102,
+   "losses": 74339,
+   "matches": 160441,
+   "avg_buy_time_s": 847.3670258849047
   },
   {
    "item_id": 1710079648,
    "name": "Healing Rite",
    "class_name": "upgrade_health_stimpak",
    "cost": 800,
-   "wins": 29714,
-   "losses": 29774,
-   "matches": 59488,
-   "avg_buy_time_s": 462.37816030123724
+   "wins": 28567,
+   "losses": 28447,
+   "matches": 57014,
+   "avg_buy_time_s": 460.65476900410425
   },
   {
    "item_id": 1763073141,
    "name": "Recharging Rush",
    "class_name": "upgrade_rechargingbullets",
    "cost": 1600,
-   "wins": 102600,
-   "losses": 84463,
-   "matches": 187063,
-   "avg_buy_time_s": 1311.2841823342937
+   "wins": 102251,
+   "losses": 84336,
+   "matches": 186587,
+   "avg_buy_time_s": 1314.3142019540483
   },
   {
    "item_id": 1770441818,
    "name": "Weakening Headshot",
    "class_name": "upgrade_headshot_booster2",
    "cost": 1600,
-   "wins": 340412,
-   "losses": 267111,
-   "matches": 607523,
-   "avg_buy_time_s": 1154.8398529767596
+   "wins": 340298,
+   "losses": 266654,
+   "matches": 606952,
+   "avg_buy_time_s": 1157.3256402483228
   },
   {
    "item_id": 1797283378,
    "name": "Infuser",
    "class_name": "upgrade_infuser",
    "cost": 6400,
-   "wins": 547,
-   "losses": 450,
-   "matches": 997,
-   "avg_buy_time_s": 2401.097291875627
+   "wins": 537,
+   "losses": 447,
+   "matches": 984,
+   "avg_buy_time_s": 2400.1087398373984
   },
   {
    "item_id": 1798666702,
    "name": "Shadow Weave",
    "class_name": "upgrade_cloaking_device_active",
    "cost": 3200,
-   "wins": 3419,
-   "losses": 3082,
-   "matches": 6501,
-   "avg_buy_time_s": 1400.1478234117828
+   "wins": 3439,
+   "losses": 3085,
+   "matches": 6524,
+   "avg_buy_time_s": 1402.2896995708154
   },
   {
    "item_id": 1804594021,
    "name": "Rescue Beam",
    "class_name": "upgrade_rescue_beam",
    "cost": 3200,
-   "wins": 416,
-   "losses": 630,
-   "matches": 1046,
-   "avg_buy_time_s": 1511.651051625239
+   "wins": 406,
+   "losses": 626,
+   "matches": 1032,
+   "avg_buy_time_s": 1515.343992248062
   },
   {
    "item_id": 1813726886,
    "name": "Slowing Hex",
    "class_name": "upgrade_containment",
    "cost": 1600,
-   "wins": 521558,
-   "losses": 465755,
-   "matches": 987313,
-   "avg_buy_time_s": 985.1366466358693
+   "wins": 513410,
+   "losses": 457237,
+   "matches": 970647,
+   "avg_buy_time_s": 986.1725385232736
   },
   {
    "item_id": 1925087134,
    "name": "Suppressor",
    "class_name": "upgrade_suppressor",
    "cost": 1600,
-   "wins": 1194,
-   "losses": 1271,
-   "matches": 2465,
-   "avg_buy_time_s": 1220.1253549695741
+   "wins": 1183,
+   "losses": 1218,
+   "matches": 2401,
+   "avg_buy_time_s": 1222.0304039983341
   },
   {
    "item_id": 1932939246,
    "name": "Alchemical Fire",
    "class_name": "upgrade_thermal_detonator",
    "cost": 3200,
-   "wins": 224,
-   "losses": 315,
-   "matches": 539,
-   "avg_buy_time_s": 1579.2448979591836
+   "wins": 220,
+   "losses": 312,
+   "matches": 532,
+   "avg_buy_time_s": 1595.562030075188
   },
   {
    "item_id": 1955841979,
    "name": "Spellbreaker",
    "class_name": "upgrade_spellbreaker",
    "cost": 6400,
-   "wins": 66238,
-   "losses": 47378,
-   "matches": 113616,
-   "avg_buy_time_s": 2211.5513131953244
+   "wins": 68220,
+   "losses": 48714,
+   "matches": 116934,
+   "avg_buy_time_s": 2208.4658867395283
   },
   {
    "item_id": 1976391348,
    "name": "Cold Front",
    "class_name": "upgrade_cold_front",
    "cost": 1600,
-   "wins": 1393,
-   "losses": 1497,
-   "matches": 2890,
-   "avg_buy_time_s": 1114.2840830449827
+   "wins": 1347,
+   "losses": 1472,
+   "matches": 2819,
+   "avg_buy_time_s": 1116.1330258957078
   },
   {
    "item_id": 1998374645,
    "name": "Mystic Burst",
    "class_name": "upgrade_magic_burst",
    "cost": 800,
-   "wins": 7553,
-   "losses": 7780,
-   "matches": 15333,
-   "avg_buy_time_s": 760.9303463118763
+   "wins": 7409,
+   "losses": 7671,
+   "matches": 15080,
+   "avg_buy_time_s": 761.0385278514589
   },
   {
    "item_id": 2010028405,
    "name": "Headshot Booster",
    "class_name": "upgrade_headshot_booster",
    "cost": 800,
-   "wins": 62617,
-   "losses": 60237,
-   "matches": 122854,
-   "avg_buy_time_s": 443.67245673726535
+   "wins": 61108,
+   "losses": 58647,
+   "matches": 119755,
+   "avg_buy_time_s": 440.23586489081873
   },
   {
    "item_id": 2037039379,
    "name": "Inhibitor",
    "class_name": "upgrade_inhibitor",
    "cost": 6400,
-   "wins": 204138,
-   "losses": 131948,
-   "matches": 336086,
-   "avg_buy_time_s": 2111.780922144927
+   "wins": 200652,
+   "losses": 129847,
+   "matches": 330499,
+   "avg_buy_time_s": 2114.268702779736
   },
   {
    "item_id": 2059712766,
    "name": "Restorative Locket",
    "class_name": "upgrade_restorative_locket",
    "cost": 1600,
-   "wins": 341,
-   "losses": 420,
-   "matches": 761,
-   "avg_buy_time_s": 1183.9592641261497
+   "wins": 323,
+   "losses": 414,
+   "matches": 737,
+   "avg_buy_time_s": 1182.3514246947084
   },
   {
    "item_id": 2061878743,
    "name": "Disarming Hex",
    "class_name": "upgrade_greater_withering_whip",
    "cost": 3200,
-   "wins": 7113,
-   "losses": 8236,
-   "matches": 15349,
-   "avg_buy_time_s": 1636.1339500944687
+   "wins": 7047,
+   "losses": 8196,
+   "matches": 15243,
+   "avg_buy_time_s": 1632.6215311946466
   },
   {
    "item_id": 2064029594,
    "name": "Opening Rounds",
    "class_name": "upgrade_pristine_emblem",
    "cost": 1600,
-   "wins": 38244,
-   "losses": 37837,
-   "matches": 76081,
-   "avg_buy_time_s": 855.0328597153034
+   "wins": 37421,
+   "losses": 37062,
+   "matches": 74483,
+   "avg_buy_time_s": 855.153739779547
   },
   {
    "item_id": 2081037738,
@@ -889,699 +889,699 @@
    "class_name": "upgrade_magic_vulnerability",
    "cost": 1600,
    "wins": 3366,
-   "losses": 2966,
-   "matches": 6332,
-   "avg_buy_time_s": 1384.8385975994947
+   "losses": 2961,
+   "matches": 6327,
+   "avg_buy_time_s": 1388.839892524103
   },
   {
    "item_id": 2095565695,
    "name": "Point Blank",
    "class_name": "upgrade_close_quarter_combat",
    "cost": 3200,
-   "wins": 29333,
-   "losses": 26535,
-   "matches": 55868,
-   "avg_buy_time_s": 1289.5991265124937
+   "wins": 28795,
+   "losses": 26049,
+   "matches": 54844,
+   "avg_buy_time_s": 1290.8311392312742
   },
   {
    "item_id": 2108215830,
    "name": "Heroic Aura",
    "class_name": "upgrade_dps_aura",
    "cost": 3200,
-   "wins": 8303,
-   "losses": 6501,
-   "matches": 14804,
-   "avg_buy_time_s": 1295.2382464198865
+   "wins": 8289,
+   "losses": 6490,
+   "matches": 14779,
+   "avg_buy_time_s": 1290.590432370255
   },
   {
    "item_id": 2121044373,
    "name": "Tankbuster",
    "class_name": "upgrade_magic_shock",
    "cost": 3200,
-   "wins": 10225,
-   "losses": 9879,
-   "matches": 20104,
-   "avg_buy_time_s": 1494.973985276562
+   "wins": 10060,
+   "losses": 9821,
+   "matches": 19881,
+   "avg_buy_time_s": 1492.429606156632
   },
   {
    "item_id": 2142980412,
    "name": "Focus Lens",
    "class_name": "upgrade_focus_lens",
    "cost": 6400,
-   "wins": 15553,
-   "losses": 11135,
-   "matches": 26688,
-   "avg_buy_time_s": 1778.3938474220624
+   "wins": 15214,
+   "losses": 10908,
+   "matches": 26122,
+   "avg_buy_time_s": 1776.989702166756
   },
   {
    "item_id": 2152872419,
    "name": "Sharpshooter",
    "class_name": "upgrade_sharpshooter",
    "cost": 3200,
-   "wins": 14544,
-   "losses": 14105,
-   "matches": 28649,
-   "avg_buy_time_s": 1391.5919229292472
+   "wins": 14364,
+   "losses": 14052,
+   "matches": 28416,
+   "avg_buy_time_s": 1390.8606067004505
   },
   {
    "item_id": 2163598980,
    "name": "Spirit Resilience",
    "class_name": "upgrade_tech_purge",
    "cost": 3200,
-   "wins": 304359,
-   "losses": 258984,
-   "matches": 563343,
-   "avg_buy_time_s": 1700.9966059754004
+   "wins": 302334,
+   "losses": 257010,
+   "matches": 559344,
+   "avg_buy_time_s": 1705.8266862610487
   },
   {
    "item_id": 2221211450,
    "name": "Spellslinger",
    "class_name": "upgrade_enchanted_holsters",
    "cost": 6400,
-   "wins": 12111,
-   "losses": 7349,
-   "matches": 19460,
-   "avg_buy_time_s": 2169.9216341212746
+   "wins": 11780,
+   "losses": 7172,
+   "matches": 18952,
+   "avg_buy_time_s": 2174.0005804136767
   },
   {
    "item_id": 2226497419,
    "name": "Spiritual Overflow",
    "class_name": "upgrade_tech_overflow",
    "cost": 6400,
-   "wins": 123639,
-   "losses": 73737,
-   "matches": 197376,
-   "avg_buy_time_s": 1857.9315215629053
+   "wins": 131051,
+   "losses": 78230,
+   "matches": 209281,
+   "avg_buy_time_s": 1847.642418566425
   },
   {
    "item_id": 2356412290,
    "name": "Titanic Magazine",
    "class_name": "upgrade_titan_round",
    "cost": 1600,
-   "wins": 610315,
-   "losses": 518152,
-   "matches": 1128467,
-   "avg_buy_time_s": 651.829458016938
+   "wins": 596890,
+   "losses": 505644,
+   "matches": 1102534,
+   "avg_buy_time_s": 651.1683875508601
   },
   {
    "item_id": 2407033488,
    "name": "Intensifying Magazine",
    "class_name": "upgrade_intensifying_clip",
    "cost": 1600,
-   "wins": 39597,
-   "losses": 37510,
-   "matches": 77107,
-   "avg_buy_time_s": 976.4221017547045
+   "wins": 39076,
+   "losses": 36955,
+   "matches": 76031,
+   "avg_buy_time_s": 974.3991792821349
   },
   {
    "item_id": 2407781327,
    "name": "Colossus",
    "class_name": "upgrade_colossus",
    "cost": 6400,
-   "wins": 2756,
-   "losses": 2118,
-   "matches": 4874,
-   "avg_buy_time_s": 2235.9450143619206
+   "wins": 2675,
+   "losses": 2088,
+   "matches": 4763,
+   "avg_buy_time_s": 2237.553852613899
   },
   {
    "item_id": 2417568017,
    "name": "Scourge",
    "class_name": "upgrade_discord",
    "cost": 6400,
-   "wins": 166,
-   "losses": 125,
-   "matches": 291,
-   "avg_buy_time_s": 2349.2474226804125
+   "wins": 165,
+   "losses": 122,
+   "matches": 287,
+   "avg_buy_time_s": 2356.745644599303
   },
   {
    "item_id": 2447176615,
    "name": "Enduring Speed",
    "class_name": "upgrade_cardio_calibrator",
    "cost": 1600,
-   "wins": 566779,
-   "losses": 480608,
-   "matches": 1047387,
-   "avg_buy_time_s": 985.1127462914853
+   "wins": 556670,
+   "losses": 471136,
+   "matches": 1027806,
+   "avg_buy_time_s": 988.637429631662
   },
   {
    "item_id": 2462046703,
    "name": "Golden Goose Egg",
    "class_name": "upgrade_goose_egg",
    "cost": 800,
-   "wins": 39781,
-   "losses": 36918,
-   "matches": 76699,
-   "avg_buy_time_s": 157.64668378987992
+   "wins": 39403,
+   "losses": 36368,
+   "matches": 75771,
+   "avg_buy_time_s": 156.20366631032982
   },
   {
    "item_id": 2463960640,
    "name": "Escalating Resilience",
    "class_name": "upgrade_reinforcing_casings",
    "cost": 3200,
-   "wins": 87881,
-   "losses": 76305,
-   "matches": 164186,
-   "avg_buy_time_s": 1547.987282715944
+   "wins": 86593,
+   "losses": 75221,
+   "matches": 161814,
+   "avg_buy_time_s": 1550.5065569110213
   },
   {
    "item_id": 2480592370,
    "name": "Ricochet",
    "class_name": "upgrade_ricochet",
    "cost": 6400,
-   "wins": 1167818,
-   "losses": 858654,
-   "matches": 2026472,
-   "avg_buy_time_s": 1491.3632426206727
+   "wins": 1148755,
+   "losses": 843663,
+   "matches": 1992418,
+   "avg_buy_time_s": 1494.7899622468778
   },
   {
    "item_id": 2481177645,
    "name": "Hunter's Aura",
    "class_name": "upgrade_bullet_armor_reduction_aura",
    "cost": 3200,
-   "wins": 9746,
-   "losses": 8323,
-   "matches": 18069,
-   "avg_buy_time_s": 1358.6975482871217
+   "wins": 9449,
+   "losses": 8066,
+   "matches": 17515,
+   "avg_buy_time_s": 1361.8158721096204
   },
   {
    "item_id": 2519598785,
    "name": "Boundless Spirit",
    "class_name": "upgrade_boundless_spirit",
    "cost": 6400,
-   "wins": 71846,
-   "losses": 44740,
-   "matches": 116586,
-   "avg_buy_time_s": 1995.191866948004
+   "wins": 73576,
+   "losses": 45600,
+   "matches": 119176,
+   "avg_buy_time_s": 1998.3960612875076
   },
   {
    "item_id": 2533252781,
    "name": "Ethereal Shift",
    "class_name": "upgrade_self_bubble",
    "cost": 6400,
-   "wins": 7577,
-   "losses": 5263,
-   "matches": 12840,
-   "avg_buy_time_s": 1912.393847352025
+   "wins": 7320,
+   "losses": 5080,
+   "matches": 12400,
+   "avg_buy_time_s": 1918.684758064516
   },
   {
    "item_id": 2566692615,
    "name": "Healing Booster",
    "class_name": "upgrade_healing_booster",
    "cost": 1600,
-   "wins": 34554,
-   "losses": 28227,
-   "matches": 62781,
-   "avg_buy_time_s": 1239.0439782736814
+   "wins": 30932,
+   "losses": 24876,
+   "matches": 55808,
+   "avg_buy_time_s": 1266.4646466456422
   },
   {
    "item_id": 2603935618,
    "name": "Healbane",
    "class_name": "upgrade_healbane",
    "cost": 1600,
-   "wins": 22790,
-   "losses": 26002,
-   "matches": 48792,
-   "avg_buy_time_s": 1354.592412690605
+   "wins": 22788,
+   "losses": 26012,
+   "matches": 48800,
+   "avg_buy_time_s": 1357.2128278688524
   },
   {
    "item_id": 2617435668,
    "name": "Cursed Relic",
    "class_name": "upgrade_glitch",
    "cost": 6400,
-   "wins": 103774,
-   "losses": 74929,
-   "matches": 178703,
-   "avg_buy_time_s": 2083.244405522011
+   "wins": 104812,
+   "losses": 75590,
+   "matches": 180402,
+   "avg_buy_time_s": 2082.0359308655115
   },
   {
    "item_id": 2678489038,
    "name": "Hollow Point",
    "class_name": "upgrade_hollow_point_rounds",
    "cost": 3200,
-   "wins": 97631,
-   "losses": 78128,
-   "matches": 175759,
-   "avg_buy_time_s": 1452.5284110628759
+   "wins": 93607,
+   "losses": 75087,
+   "matches": 168694,
+   "avg_buy_time_s": 1450.2655458996762
   },
   {
    "item_id": 2717651715,
    "name": "Superior Duration",
    "class_name": "upgrade_imbued_duration_extender",
    "cost": 3200,
-   "wins": 161623,
-   "losses": 130632,
-   "matches": 292255,
-   "avg_buy_time_s": 1698.062979247575
+   "wins": 157271,
+   "losses": 126922,
+   "matches": 284193,
+   "avg_buy_time_s": 1698.4786113662194
   },
   {
    "item_id": 2739107182,
    "name": "Burst Fire",
    "class_name": "upgrade_burst_fire",
    "cost": 3200,
-   "wins": 1345461,
-   "losses": 1103329,
-   "matches": 2448790,
-   "avg_buy_time_s": 1177.6084494791305
+   "wins": 1331141,
+   "losses": 1089022,
+   "matches": 2420163,
+   "avg_buy_time_s": 1178.6565413156056
   },
   {
    "item_id": 2800629741,
    "name": "Magic Carpet",
    "class_name": "upgrade_magic_carpet",
    "cost": 6400,
-   "wins": 15989,
-   "losses": 13642,
-   "matches": 29631,
-   "avg_buy_time_s": 1397.3690054334986
+   "wins": 16114,
+   "losses": 13593,
+   "matches": 29707,
+   "avg_buy_time_s": 1410.3350052176254
   },
   {
    "item_id": 2820116164,
    "name": "Diviner's Kevlar",
    "class_name": "upgrade_diviners_kevlar",
    "cost": 6400,
-   "wins": 11735,
-   "losses": 7735,
-   "matches": 19470,
-   "avg_buy_time_s": 2343.64072932717
+   "wins": 11597,
+   "losses": 7731,
+   "matches": 19328,
+   "avg_buy_time_s": 2341.008226407285
   },
   {
    "item_id": 2829638276,
    "name": "Extra Regen",
    "class_name": "upgrade_endurance",
    "cost": 800,
-   "wins": 311416,
-   "losses": 285283,
-   "matches": 596699,
-   "avg_buy_time_s": 360.7562204729688
+   "wins": 301791,
+   "losses": 275509,
+   "matches": 577300,
+   "avg_buy_time_s": 356.96189676078296
   },
   {
    "item_id": 2922054143,
    "name": "Rusted Barrel",
    "class_name": "upgrade_withering_whip",
    "cost": 800,
-   "wins": 28289,
-   "losses": 27358,
-   "matches": 55647,
-   "avg_buy_time_s": 427.00452854601326
+   "wins": 28021,
+   "losses": 27135,
+   "matches": 55156,
+   "avg_buy_time_s": 421.4865109870186
   },
   {
    "item_id": 2947183272,
    "name": "Radiant Regeneration",
    "class_name": "upgrade_resonant_healing",
    "cost": 3200,
-   "wins": 2887,
-   "losses": 2751,
-   "matches": 5638,
-   "avg_buy_time_s": 1555.6594537069882
+   "wins": 2743,
+   "losses": 2640,
+   "matches": 5383,
+   "avg_buy_time_s": 1565.0726360765373
   },
   {
    "item_id": 2951612397,
    "name": "Duration Extender",
    "class_name": "upgrade_arcane_extension",
    "cost": 1600,
-   "wins": 158697,
-   "losses": 143941,
-   "matches": 302638,
-   "avg_buy_time_s": 1280.0999643138007
+   "wins": 153780,
+   "losses": 139176,
+   "matches": 292956,
+   "avg_buy_time_s": 1280.1001276642226
   },
   {
    "item_id": 2956256701,
    "name": "Healing Nova",
    "class_name": "upgrade_health_nova",
    "cost": 3200,
-   "wins": 805,
-   "losses": 836,
-   "matches": 1641,
-   "avg_buy_time_s": 1549.2132845825715
+   "wins": 771,
+   "losses": 786,
+   "matches": 1557,
+   "avg_buy_time_s": 1560.539499036609
   },
   {
    "item_id": 2971868509,
    "name": "Bullet Resist Shredder",
    "class_name": "upgrade_bullet_resist_shredder",
    "cost": 1600,
-   "wins": 831060,
-   "losses": 665514,
-   "matches": 1496574,
-   "avg_buy_time_s": 1020.917561042755
+   "wins": 831859,
+   "losses": 664001,
+   "matches": 1495860,
+   "avg_buy_time_s": 1023.0963131576484
   },
   {
    "item_id": 3005970438,
    "name": "Escalating Exposure",
    "class_name": "upgrade_escalating_exposure",
    "cost": 6400,
-   "wins": 3283,
-   "losses": 2107,
-   "matches": 5390,
-   "avg_buy_time_s": 2081.785899814471
+   "wins": 3354,
+   "losses": 2147,
+   "matches": 5501,
+   "avg_buy_time_s": 2087.961825122705
   },
   {
    "item_id": 3028234315,
    "name": "Witchmail",
    "class_name": "upgrade_absorbing_armor",
    "cost": 6400,
-   "wins": 4725,
-   "losses": 3448,
-   "matches": 8173,
-   "avg_buy_time_s": 2394.930135813043
+   "wins": 4760,
+   "losses": 3500,
+   "matches": 8260,
+   "avg_buy_time_s": 2397.9829297820825
   },
   {
    "item_id": 3074274290,
    "name": "Trophy Collector",
    "class_name": "upgrade_trophy_collector",
    "cost": 1600,
-   "wins": 20627,
-   "losses": 17079,
-   "matches": 37706,
-   "avg_buy_time_s": 677.9793666790431
+   "wins": 20396,
+   "losses": 16932,
+   "matches": 37328,
+   "avg_buy_time_s": 676.2160040720103
   },
   {
    "item_id": 3077079169,
    "name": "High-Velocity Rounds",
    "class_name": "upgrade_high_velocity_mag",
    "cost": 800,
-   "wins": 127158,
-   "losses": 113905,
-   "matches": 241063,
-   "avg_buy_time_s": 1116.7312735674907
+   "wins": 126370,
+   "losses": 112482,
+   "matches": 238852,
+   "avg_buy_time_s": 1128.7813541439887
   },
   {
    "item_id": 3140772621,
    "name": "Bullet Resilience",
    "class_name": "upgrade_improved_bullet_armor",
    "cost": 3200,
-   "wins": 17213,
-   "losses": 19048,
-   "matches": 36261,
-   "avg_buy_time_s": 1789.608394694024
+   "wins": 17145,
+   "losses": 18941,
+   "matches": 36086,
+   "avg_buy_time_s": 1792.035110569196
   },
   {
    "item_id": 3144988365,
    "name": "Decay",
    "class_name": "upgrade_rupture",
    "cost": 3200,
-   "wins": 575,
-   "losses": 865,
-   "matches": 1440,
-   "avg_buy_time_s": 1726.35
+   "wins": 586,
+   "losses": 856,
+   "matches": 1442,
+   "avg_buy_time_s": 1730.2011095700416
   },
   {
    "item_id": 3190916303,
    "name": "Spirit Snatch",
    "class_name": "upgrade_spirit_snatch",
    "cost": 3200,
-   "wins": 2334,
-   "losses": 2795,
-   "matches": 5129,
-   "avg_buy_time_s": 1265.9212322090077
+   "wins": 2297,
+   "losses": 2809,
+   "matches": 5106,
+   "avg_buy_time_s": 1266.3928711320016
   },
   {
    "item_id": 3261353684,
    "name": "Superior Cooldown",
    "class_name": "upgrade_cooldown_reduction",
    "cost": 3200,
-   "wins": 24303,
-   "losses": 21084,
-   "matches": 45387,
-   "avg_buy_time_s": 1562.500407605702
+   "wins": 24066,
+   "losses": 20888,
+   "matches": 44954,
+   "avg_buy_time_s": 1565.0764781776927
   },
   {
    "item_id": 3270001687,
    "name": "Warp Stone",
    "class_name": "upgrade_warp_stone",
    "cost": 3200,
-   "wins": 19073,
-   "losses": 16992,
-   "matches": 36065,
-   "avg_buy_time_s": 1546.128296131984
+   "wins": 18692,
+   "losses": 16638,
+   "matches": 35330,
+   "avg_buy_time_s": 1546.7476365694877
   },
   {
    "item_id": 3294954488,
    "name": "Ballistic Enchantment",
    "class_name": "upgrade_bulletshredimbue",
    "cost": 3200,
-   "wins": 5954,
-   "losses": 5764,
-   "matches": 11718,
-   "avg_buy_time_s": 1556.5760368663593
+   "wins": 5808,
+   "losses": 5611,
+   "matches": 11419,
+   "avg_buy_time_s": 1558.2769069095368
   },
   {
    "item_id": 3331811235,
    "name": "Long Range",
    "class_name": "upgrade_long_range",
    "cost": 1600,
-   "wins": 7646,
-   "losses": 7519,
-   "matches": 15165,
-   "avg_buy_time_s": 947.1370919881306
+   "wins": 7550,
+   "losses": 7473,
+   "matches": 15023,
+   "avg_buy_time_s": 950.2239233175798
   },
   {
    "item_id": 3357231760,
    "name": "Unstoppable",
    "class_name": "upgrade_unstoppable",
    "cost": 6400,
-   "wins": 252223,
-   "losses": 174078,
-   "matches": 426301,
-   "avg_buy_time_s": 2079.132971773465
+   "wins": 250258,
+   "losses": 172163,
+   "matches": 422421,
+   "avg_buy_time_s": 2080.6383039668954
   },
   {
    "item_id": 3361075077,
    "name": "Return Fire",
    "class_name": "upgrade_return_fire",
    "cost": 1600,
-   "wins": 721,
-   "losses": 1097,
-   "matches": 1818,
-   "avg_buy_time_s": 1470.7992299229923
+   "wins": 732,
+   "losses": 1099,
+   "matches": 1831,
+   "avg_buy_time_s": 1470.1201529219006
   },
   {
    "item_id": 3361811174,
    "name": "Cheat Death",
    "class_name": "upgrade_cheat_death",
    "cost": 6400,
-   "wins": 31909,
-   "losses": 20717,
-   "matches": 52626,
-   "avg_buy_time_s": 2206.857864933683
+   "wins": 32692,
+   "losses": 21199,
+   "matches": 53891,
+   "avg_buy_time_s": 2210.840863966154
   },
   {
    "item_id": 3399065363,
    "name": "Sprint Boots",
    "class_name": "upgrade_sprint_booster",
    "cost": 800,
-   "wins": 375161,
-   "losses": 322605,
-   "matches": 697766,
-   "avg_buy_time_s": 732.2129711106588
+   "wins": 366662,
+   "losses": 314568,
+   "matches": 681230,
+   "avg_buy_time_s": 735.3790467243075
   },
   {
    "item_id": 3403085434,
    "name": "Fleetfoot",
    "class_name": "upgrade_fleetfoot_boots",
    "cost": 1600,
-   "wins": 349592,
-   "losses": 291342,
-   "matches": 640934,
-   "avg_buy_time_s": 834.6183413580806
+   "wins": 338988,
+   "losses": 282373,
+   "matches": 621361,
+   "avg_buy_time_s": 828.564454479763
   },
   {
    "item_id": 3491236900,
    "name": "Plated Armor",
    "class_name": "upgrade_deflecting_armor",
    "cost": 6400,
-   "wins": 23807,
-   "losses": 19782,
-   "matches": 43589,
-   "avg_buy_time_s": 2223.9337676936843
+   "wins": 24197,
+   "losses": 20063,
+   "matches": 44260,
+   "avg_buy_time_s": 2223.566267510167
   },
   {
    "item_id": 3577481646,
    "name": "Mystic Reverb",
    "class_name": "upgrade_mystic_reverb",
    "cost": 6400,
-   "wins": 1693,
-   "losses": 1144,
-   "matches": 2837,
-   "avg_buy_time_s": 2158.58054282693
+   "wins": 1686,
+   "losses": 1155,
+   "matches": 2841,
+   "avg_buy_time_s": 2159.882787750792
   },
   {
    "item_id": 3585132399,
    "name": "Fortitude",
    "class_name": "upgrade_chonky",
    "cost": 3200,
-   "wins": 843547,
-   "losses": 701982,
-   "matches": 1545529,
-   "avg_buy_time_s": 1048.2008800870124
+   "wins": 837114,
+   "losses": 696084,
+   "matches": 1533198,
+   "avg_buy_time_s": 1044.434960781321
   },
   {
    "item_id": 3633614685,
    "name": "Extra Health",
    "class_name": "upgrade_health",
    "cost": 800,
-   "wins": 888180,
-   "losses": 763196,
-   "matches": 1651376,
-   "avg_buy_time_s": 440.2755302244916
+   "wins": 878839,
+   "losses": 753919,
+   "matches": 1632758,
+   "avg_buy_time_s": 439.3341046254252
   },
   {
    "item_id": 3647584222,
    "name": "Split Shot",
    "class_name": "upgrade_split_shot",
    "cost": 1600,
-   "wins": 2867,
-   "losses": 3346,
-   "matches": 6213,
-   "avg_buy_time_s": 1415.3859649122808
+   "wins": 2848,
+   "losses": 3292,
+   "matches": 6140,
+   "avg_buy_time_s": 1414.0384364820848
   },
   {
    "item_id": 3696726732,
    "name": "Toxic Bullets",
    "class_name": "upgrade_toxic_bullets",
    "cost": 3200,
-   "wins": 283405,
-   "losses": 258680,
-   "matches": 542085,
-   "avg_buy_time_s": 1538.3598697621221
+   "wins": 284573,
+   "losses": 258716,
+   "matches": 543289,
+   "avg_buy_time_s": 1538.975022501836
   },
   {
    "item_id": 3731635960,
    "name": "Dispel Magic",
    "class_name": "upgrade_reduce_debuff_duration",
    "cost": 3200,
-   "wins": 38323,
-   "losses": 36970,
-   "matches": 75293,
-   "avg_buy_time_s": 1638.0355942783526
+   "wins": 38473,
+   "losses": 37053,
+   "matches": 75526,
+   "avg_buy_time_s": 1639.540966024945
   },
   {
    "item_id": 3776945997,
    "name": "Extra Charge",
    "class_name": "upgrade_extra_charge",
    "cost": 800,
-   "wins": 198350,
-   "losses": 149623,
-   "matches": 347973,
-   "avg_buy_time_s": 1266.1372290378852
+   "wins": 202826,
+   "losses": 151260,
+   "matches": 354086,
+   "avg_buy_time_s": 1276.9929649859073
   },
   {
    "item_id": 3791587546,
    "name": "Weighted Shots",
    "class_name": "upgrade_weighted_shots",
    "cost": 3200,
-   "wins": 41276,
-   "losses": 35926,
-   "matches": 77202,
-   "avg_buy_time_s": 1507.177599025932
+   "wins": 40755,
+   "losses": 35418,
+   "matches": 76173,
+   "avg_buy_time_s": 1505.9967573812244
   },
   {
    "item_id": 3812615317,
    "name": "Arctic Blast",
    "class_name": "upgrade_arctic_blast",
    "cost": 6400,
-   "wins": 908,
-   "losses": 783,
-   "matches": 1691,
-   "avg_buy_time_s": 1900.2454169130692
+   "wins": 879,
+   "losses": 788,
+   "matches": 1667,
+   "avg_buy_time_s": 1898.116376724655
   },
   {
    "item_id": 3862866912,
    "name": "Restorative Shot",
    "class_name": "upgrade_medic_bullets",
    "cost": 800,
-   "wins": 41558,
-   "losses": 40165,
-   "matches": 81723,
-   "avg_buy_time_s": 367.4064094563342
+   "wins": 40934,
+   "losses": 39509,
+   "matches": 80443,
+   "avg_buy_time_s": 366.19054485784966
   },
   {
    "item_id": 3884003354,
    "name": "Crippling Headshot",
    "class_name": "upgrade_banshee_slugs",
    "cost": 6400,
-   "wins": 328873,
-   "losses": 204620,
-   "matches": 533493,
-   "avg_buy_time_s": 1966.547731647838
+   "wins": 331320,
+   "losses": 206439,
+   "matches": 537759,
+   "avg_buy_time_s": 1963.2420377901626
   },
   {
    "item_id": 3919289022,
    "name": "Mercurial Magnum",
    "class_name": "upgrade_ethereal_bullets",
    "cost": 6400,
-   "wins": 200831,
-   "losses": 122374,
-   "matches": 323205,
-   "avg_buy_time_s": 1918.901381476153
+   "wins": 205288,
+   "losses": 124774,
+   "matches": 330062,
+   "avg_buy_time_s": 1920.5978967587907
   },
   {
    "item_id": 3970837787,
    "name": "Enchanter's Emblem",
    "class_name": "upgrade_magic_shield",
    "cost": 1600,
-   "wins": 117323,
-   "losses": 86584,
-   "matches": 203907,
-   "avg_buy_time_s": 632.8892681467531
+   "wins": 126999,
+   "losses": 93260,
+   "matches": 220259,
+   "avg_buy_time_s": 628.3174444631094
   },
   {
    "item_id": 3977876567,
    "name": "Kinetic Dash",
    "class_name": "upgrade_kinetic_sash",
    "cost": 1600,
-   "wins": 102941,
-   "losses": 96265,
-   "matches": 199206,
-   "avg_buy_time_s": 714.3957661917814
+   "wins": 99132,
+   "losses": 92629,
+   "matches": 191761,
+   "avg_buy_time_s": 713.4466601655186
   },
   {
    "item_id": 4053935515,
    "name": "Headhunter",
    "class_name": "upgrade_headhunter",
    "cost": 3200,
-   "wins": 31055,
-   "losses": 27969,
-   "matches": 59024,
-   "avg_buy_time_s": 1176.4512740580103
+   "wins": 30880,
+   "losses": 27846,
+   "matches": 58726,
+   "avg_buy_time_s": 1172.4424445731022
   },
   {
    "item_id": 4075861416,
    "name": "Spirit Rend",
    "class_name": "upgrade_spellslinger_headshots",
    "cost": 3200,
-   "wins": 4659,
-   "losses": 4567,
-   "matches": 9226,
-   "avg_buy_time_s": 1655.0135486668112
+   "wins": 4625,
+   "losses": 4562,
+   "matches": 9187,
+   "avg_buy_time_s": 1651.9942309785567
   },
   {
    "item_id": 4104549924,
    "name": "Swift Striker",
    "class_name": "upgrade_blitz_bullets",
    "cost": 1600,
-   "wins": 1522467,
-   "losses": 1305780,
-   "matches": 2828247,
-   "avg_buy_time_s": 439.27376392514515
+   "wins": 1507525,
+   "losses": 1288714,
+   "matches": 2796239,
+   "avg_buy_time_s": 440.5113743853798
   },
   {
    "item_id": 4139877411,
    "name": "Extra Stamina",
    "class_name": "upgrade_improved_stamina",
    "cost": 800,
-   "wins": 124301,
-   "losses": 121248,
-   "matches": 245549,
-   "avg_buy_time_s": 698.8851878851065
+   "wins": 120380,
+   "losses": 117282,
+   "matches": 237662,
+   "avg_buy_time_s": 699.7467495855459
   },
   {
    "item_id": 4204808176,
    "name": "Rebuttal",
    "class_name": "upgrade_melee_rebuttal",
    "cost": 800,
-   "wins": 29103,
-   "losses": 31400,
-   "matches": 60503,
-   "avg_buy_time_s": 635.9549939672413
+   "wins": 28512,
+   "losses": 30630,
+   "matches": 59142,
+   "avg_buy_time_s": 635.2611511277942
   }
  ]
 }

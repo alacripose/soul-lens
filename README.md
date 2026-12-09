@@ -101,6 +101,29 @@ An item with no standing weapon terms — most spirit and vitality items — col
 the Weapon Power and Standing DPS tiles instead of printing a zero. Its WPA tile
 still prints, because the win/loss data covers every item.
 
+Under the tiles, three blocks read the live sources:
+
+- **Imbue target** — the item's target-only properties from the live item asset,
+  under "The ability you imbue". The ability itself is the player's runtime choice
+  and is not in the extracted `abilities.vdata`, so no slot is claimed or guessed. A
+  non-imbue item collapses the block.
+- **Matchups** — up to three heroes the item is good against (green up arrows) and
+  three it is bad against (red down arrows), from deadlock-api `item-stats` filtered
+  to the shop hero against each enemy. The lift is the item's win rate in those
+  matches minus the hero's overall item win rate, in percentage points; rows under
+  500 matches or 1pp are dropped, and the arrows follow the tier order. This is a
+  measured association, not a causal counter.
+- **Effective stats** — hero-scaled lines first (max health, light/heavy melee,
+  health regen, effective DPS), then every labelled item property, two per line. A
+  base the bake does not carry is skipped rather than invented.
+
+The blocks are Labels, not nested flow Panels. A Panorama Panel has no intrinsic
+height, so a panel-based block drew its heading over its own content; a Label sizes
+to its text and stacks. The expanded table is one `html="true"` Label.
+
+The three blocks live in the click-through details layout only; the compact hover
+card keeps the six tiles.
+
 ## Install
 
 The mod is installed on this machine so the owner can look at it in the shop. To

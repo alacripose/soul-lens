@@ -56,6 +56,8 @@ class Panel {
     RemoveClass(name) { this.classes.delete(name); }
     HasClass(name) { return this.classes.has(name); }
     SetHasClass(name, on) { if (on) this.classes.add(name); else this.classes.delete(name); }
+    SetImage(path) { this.image = String(path); }
+    SetAttributeString(key, value) { if (key === "hint") this.hint = String(value); }
 }
 
 // The shop's own recommended list: one `CitadelShopMod` (`mod_view`) per item, each
@@ -109,6 +111,26 @@ function tree(itemName, cost, hero, recommendNames) {
         labelPanel.text = label;
         new Panel(valueId + "Note", "SoulLensTileNote", content);
     }
+
+    // The additions are Labels in the body, exactly as overlay_details.py writes them.
+    new Panel("SoulLensImbue", "SoulLensSectionLabel", body).text = "Imbue target";
+    new Panel("SoulLensImbueName", "SoulLensLine", body);
+    new Panel("SoulLensImbueTarget", "SoulLensLine", body);
+    new Panel("SoulLensImbueNote", "SoulLensFine", body);
+    new Panel("SoulLensMatch", "SoulLensSectionLabel", body).text = "Matchups";
+    new Panel("SoulLensMatchNote", "SoulLensFine", body);
+    for (const [prefix, label] of [["Good", "Good against"], ["Bad", "Bad against"]]) {
+        const row = new Panel("SoulLens" + prefix + "Row", "SoulLensMatchRow", body);
+        new Panel("", "SoulLensMatchSide", row).text = label;
+        const tier = new Panel("", "SoulLensMatchTier", row);
+        for (let index = 1; index <= 3; index += 1) {
+            const cell = new Panel("SoulLens" + prefix + index, "SoulLensMatchHero", tier);
+            new Panel("SoulLens" + prefix + index + "Icon", "SoulLensMatchIcon", cell);
+            new Panel("SoulLens" + prefix + index + "Arrow", "SoulLensMatchArrow", cell);
+        }
+    }
+    new Panel("SoulLensDetail", "SoulLensSectionLabel", body).text = "Effective stats";
+    new Panel("SoulLensDetailText", "SoulLensDetailText", body);
     return { root, lens };
 }
 
@@ -149,6 +171,8 @@ function shown(lens, id) { const found = tile(lens, id); return !!found && !foun
 function hidden(lens) { return lens.HasClass("SoulLensHidden"); }
 function summary(lens) { return lens.FindChildTraverse("SoulLensSummary").text; }
 function gridOf(lens) { return lens.FindChildTraverse("SoulLensGrid"); }
+function part(lens, id) { return lens.FindChildTraverse(id); }
+function extraShown(lens, id) { const found = part(lens, id); return !!found && !found.HasClass("SoulLensHidden"); }
 
 function points(number) {
     const digits = Math.abs(number) < 10 ? 2 : 1;
@@ -486,6 +510,159 @@ const rankedHero = (() => {
     let threw = null;
     try { load(root, data); } catch (error) { threw = error; }
     check("a layout without the section is untouched", threw === null, threw && String(threw));
+}
+
+// ---- imbue target, live matchup tiers and the expanded stat block --------------
+// The additions are Labels, not nested Panels: these checks fail if the layout goes
+// back to zero-height flow containers or colliding stat columns.
+const layoutSource = fs.readFileSync(
+    path.join(ROOT, "panorama/layout/tooltips/citadel_tooltip_mod_details.xml"), "utf8");
+const lensStart = layoutSource.indexOf("soul-lens:begin");
+const lensEnd = layoutSource.indexOf("soul-lens:end");
+const lensBlock = lensStart === -1 || lensEnd === -1 ? "" : layoutSource.slice(lensStart, lensEnd);
+
+{
+    check("the shipped layout has the Soul Lens block", lensBlock !== "");
+    check("the added headings are Labels, which carry their own height",
+        /<Label id="SoulLensImbue" class="SoulLensSectionLabel"/.test(lensBlock) &&
+        /<Label id="SoulLensMatch" class="SoulLensSectionLabel"/.test(lensBlock) &&
+        /<Label id="SoulLensDetail" class="SoulLensSectionLabel"/.test(lensBlock),
+        lensBlock.slice(0, 200));
+    check("the layout has no nested stat-row panels left", !/SoulLensDetailRow/.test(lensBlock));
+    check("the expanded table is one auto-sized Label",
+        /<Label id="SoulLensDetailText"[^>]*html="true"/.test(lensBlock));
+    const css = fs.readFileSync(path.join(ROOT, "panorama/styles/soul_lens.css"), "utf8");
+    check("hero portraits keep square art instead of a 46x34 stretch",
+        /\.SoulLensMatchIcon\s*\{[^}]*height:\s*46px/.test(css) &&
+        !/\.SoulLensMatchIcon\s*\{[^}]*height:\s*34px/.test(css), css.match(/\.SoulLensMatchIcon\s*\{[^}]*\}/));
+}
+
+const imbueItem = Object.values(data.items).find((row) => row.imbue && row.cost);
+check("the bake carries an imbue item", !!imbueItem);
+if (imbueItem) {
+    const { root, lens } = tree(imbueItem.name, imbueItem.cost, worked.hero.name);
+    load(root, data);
+    check("an imbue item draws its target block", extraShown(lens, "SoulLensImbue"));
+    check("the target block does not invent an ability slot",
+        part(lens, "SoulLensImbueName").text === "The ability you imbue",
+        part(lens, "SoulLensImbueName").text);
+    check("the target block names the live item source",
+        part(lens, "SoulLensImbueNote").text.includes("live item asset"),
+        part(lens, "SoulLensImbueNote").text);
+    const targetLine = part(lens, "SoulLensImbueTarget").text;
+    check("the target block carries the target-only properties",
+        imbueItem.target_stats.length
+            ? targetLine.includes(imbueItem.target_stats[0].label)
+            : targetLine === "no target-only properties",
+        targetLine);
+    check("the target block never claims Item Assistant",
+        !/item-assistant|6635/i.test(targetLine + part(lens, "SoulLensImbueNote").text), targetLine);
+}
+
+{
+    const plain = Object.values(data.items).find((row) => !row.imbue && row.cost);
+    const { root, lens } = tree(plain.name, plain.cost, worked.hero.name);
+    load(root, data);
+    check("a non-imbue item collapses the whole target block",
+        !extraShown(lens, "SoulLensImbue") && !extraShown(lens, "SoulLensImbueName") &&
+        !extraShown(lens, "SoulLensImbueTarget") && !extraShown(lens, "SoulLensImbueNote"));
+}
+
+const matchPair = (() => {
+    for (const [heroKey, hero] of Object.entries(data.heroes)) {
+        for (const [itemKey, pair] of Object.entries(hero.match || {})) {
+            if (data.items[itemKey] && pair.g && pair.g.length && pair.b && pair.b.length) {
+                return { hero, heroKey, item: data.items[itemKey], itemKey, pair };
+            }
+        }
+    }
+    return null;
+})();
+
+{
+    check("the live bake carries matchup tiers", matchPair !== null);
+    if (matchPair) {
+        const { root, lens } = tree(matchPair.item.name, matchPair.item.cost, matchPair.hero.name);
+        load(root, data);
+        check("a matched item draws the matchup block", extraShown(lens, "SoulLensMatch"));
+        check("the first good hero carries three up arrows",
+            part(lens, "SoulLensGood1Arrow").text === "▲▲▲", part(lens, "SoulLensGood1Arrow").text);
+        check("the first bad hero carries three down arrows",
+            part(lens, "SoulLensBad1Arrow").text === "▼▼▼", part(lens, "SoulLensBad1Arrow").text);
+        check("the good tier's hero art is the live enemy's",
+            part(lens, "SoulLensGood1Icon").image === matchPair.pair.g[0].i,
+            part(lens, "SoulLensGood1Icon").image);
+        check("the matchup block names the live source",
+            part(lens, "SoulLensMatchNote").text.includes("live item-stats"),
+            part(lens, "SoulLensMatchNote").text);
+        check("the matchup block never claims Item Assistant",
+            !/item-assistant|6635/i.test(part(lens, "SoulLensMatchNote").text),
+            part(lens, "SoulLensMatchNote").text);
+        check("the hero cell carries the lift and its match count",
+            typeof matchPair.pair.g[0].m === "number" &&
+            (part(lens, "SoulLensGood1").hint || "").includes("pp lift over") &&
+            (part(lens, "SoulLensGood1").hint || "").includes(String(matchPair.pair.g[0].m)),
+            part(lens, "SoulLensGood1").hint);
+        check("the matchup tiers come from the live bake, not a retained Item Assistant bake",
+            ((data.sources || {})["live-matchups"] || {}).state === "read" &&
+            !(data.sources || {})["item-assistant"],
+            JSON.stringify(Object.keys(data.sources || {})));
+        if (matchPair.pair.g.length < 3) {
+            check("a short tier collapses the empty cell", !extraShown(lens, "SoulLensGood3"));
+        }
+    }
+}
+
+{
+    const bare = Object.values(data.items).find((row) => row.cost && data.heroes[worked.heroKey] &&
+        !(data.heroes[worked.heroKey].match || {})[Object.keys(data.items).find((k) => data.items[k] === row)]);
+    if (bare) {
+        const { root, lens } = tree(bare.name, bare.cost, worked.hero.name);
+        load(root, data);
+        check("an item with no matchup rows says so",
+            part(lens, "SoulLensMatchNote").text.includes("no matchup rows"),
+            part(lens, "SoulLensMatchNote").text);
+        check("an item with no matchup rows draws no hero", !extraShown(lens, "SoulLensGood1"));
+    }
+}
+
+{
+    const weapon = Object.values(data.items).find((row) => row.dps > 0 && row.cost &&
+        (row.props || []).length >= 6 &&
+        (row.props || []).some((prop) => prop.k === "BaseAttackDamagePercent"));
+    check("the bake has a weapon item with weapon damage", !!weapon);
+    const { root, lens } = tree(weapon.name, weapon.cost, worked.hero.name);
+    load(root, data);
+    check("the expanded block draws", extraShown(lens, "SoulLensDetail"));
+    const detail = part(lens, "SoulLensDetailText").text;
+    check("the expanded block lists more than the six tiles",
+        (detail.match(/<br/g) || []).length >= 5, detail);
+    check("the expanded block carries an effective DPS line",
+        detail.includes("Effective DPS") && detail.includes("×"), detail);
+    check("the effective line names its basis", detail.includes("base") && detail.includes("standing"), detail);
+    check("every item stat the tile carries is listed too", detail.includes("Weapon Damage"), detail);
+    check("properties are paired on one line, not three colliding columns",
+        detail.includes("   ·   "), detail);
+    check("the expanded block uses no per-row panels",
+        lens.FindChildrenWithClassTraverse("SoulLensDetailRow").length === 0);
+}
+
+{
+    const weapon = Object.values(data.items).find((row) => row.dps > 0 && row.cost &&
+        (row.props || []).some((prop) => prop.k === "BaseAttackDamagePercent"));
+    const { root, lens } = tree(weapon.name, weapon.cost);
+    load(root, data);
+    const detail = part(lens, "SoulLensDetailText").text;
+    check("without a hero the expanded block lists only item stats, no invented base",
+        detail !== "" && !detail.includes("Effective DPS"), detail);
+}
+
+{
+    const { root, lens } = tree("An Item From A Later Patch", 3200);
+    load(root, data);
+    check("an unknown item collapses the expanded block",
+        !extraShown(lens, "SoulLensDetail") && !extraShown(lens, "SoulLensDetailText"));
+    check("an unknown item collapses the matchup block", !extraShown(lens, "SoulLensMatch"));
 }
 
 console.log(failures ? `harness: FAIL (${failures})` : "harness: PASS");

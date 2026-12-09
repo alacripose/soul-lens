@@ -178,6 +178,41 @@
     .SoulLensRefused .SoulLensTileValue { color: var(--muted); opacity: 0.55; font-size: 14px; }
     .SoulLensHidden { display: none !important; }
 
+    /* Imbue target, matchups and the expanded stat block. These are Labels in the
+       game layout, so they carry their own height; only the hero tiles are boxes. */
+    .SoulLensSectionLabel {
+        margin-top: 8px;
+        padding-top: 6px;
+        border-top: 1px solid #ffffff18;
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        color: var(--muted);
+    }
+    .SoulLensLine { font-size: 14px; color: var(--ink); }
+    .SoulLensTargetLine { color: var(--green); }
+    .SoulLensFine { font-size: 11px; color: var(--muted); opacity: 0.45; }
+    .SoulLensDetailText { font-size: 12px; line-height: 17px; color: var(--muted); }
+    .SoulLensStatName { color: var(--muted); }
+    .SoulLensStatValue { color: #fff3d6; font-weight: 700; }
+    .SoulLensStatNote { color: var(--muted); opacity: 0.45; font-size: 10px; }
+    .SoulLensMatchRow { display: flex; align-items: center; margin-top: 4px; }
+    .SoulLensMatchSide { width: 96px; font-size: 12px; font-weight: 700; }
+    .SoulLensUp { color: var(--green); }
+    .SoulLensDown { color: var(--red); }
+    .SoulLensMatchTier { display: flex; }
+    .SoulLensMatchHero {
+        width: 46px;
+        height: 58px;
+        margin-right: 8px;
+        background: #00000060;
+        display: flex;
+        flex-direction: column;
+    }
+    .SoulLensMatchIcon { width: 46px; height: 46px; background-size: 100% 100%; }
+    .SoulLensMatchArrow { text-align: center; font-size: 11px; font-weight: 700; line-height: 12px; }
+
     .note {
         max-width: 1180px;
         margin: 34px auto 0;
@@ -200,8 +235,11 @@
         stand-in for the game's panel API and the baked catalogue in <code>data/items.json</code>.
         Slowing Hex shows the same native passive the screenshot did, and the raw
         <code>wpa / buy / shop / sl</code> lines are gone: the numbers are tiles in the mod's own
-        header-and-stat-box section. Glass Cannon shows all six tiles; the unknown item shows the
-        section collapsing rather than drawing an empty one.
+        header-and-stat-box section. Under the tiles the card adds the item's measured imbue target,
+        the two hero tiers with up to three arrows, and the expanded per-stat block. Glass Cannon
+        shows the weapon tile set; the unknown item shows the section collapsing rather than drawing
+        an empty one. The matchup reads are the live <code>item-stats</code> lift for this hero
+        against each enemy, and the target block names the live item asset, not a third-party bake.
     </p>
 </header>
 
@@ -300,6 +338,36 @@
             </div>
         </div>
     </div>
+
+    <div class="frame">
+        <h2>imbue target · matchups · expanded stats</h2>
+        <div class="ModHoverContents">
+            <span class="HeroContext HeroFavoritesHeaderLabel">Haze's Recommended Mods</span>
+            <div class="ShopContext" id="ShopModsRecommended">
+                <div class="mod_view"><span class="modName">Surge of Power</span></div>
+                <div class="mod_view"><span class="modName">Echo Shard</span></div>
+                <div class="mod_view"><span class="modName">Extra Spirit</span></div>
+            </div>
+            <div class="mod_view" id="ModView">
+                <div class="mod_name_area"><span class="modName">Surge of Power</span></div>
+                <div id="ItemCostContainer"><span id="ItemCost">3200</span></div>
+            </div>
+            <div id="SoulLens" class="SoulLens">
+                <div class="SoulLensHeader"><span id="SoulLensHead" class="ActivePassiveLabel">Soul Lens</span></div>
+                <div class="SoulLensBody">
+                    <div id="SoulLensSummary" class="SoulLensSummary ModInfoLabel" data-html="true"></div>
+                    <div id="SoulLensGrid" class="SoulLensGrid">
+                        <div id="SoulLensWpTile" class="SoulLensTile"><div class="ImportantStatContent"><span id="SoulLensWp" class="SoulLensTileValue"></span><span class="SoulLensTileLabel">Weapon Power</span><span id="SoulLensWpNote" class="SoulLensTileNote"></span></div></div>
+                        <div id="SoulLensWpaTile" class="SoulLensTile"><div class="ImportantStatContent"><span id="SoulLensWpa" class="SoulLensTileValue"></span><span class="SoulLensTileLabel">WPA</span><span id="SoulLensWpaNote" class="SoulLensTileNote"></span></div></div>
+                        <div id="SoulLensDpsTile" class="SoulLensTile"><div class="ImportantStatContent"><span id="SoulLensDps" class="SoulLensTileValue"></span><span class="SoulLensTileLabel">Standing DPS</span><span id="SoulLensDpsNote" class="SoulLensTileNote"></span></div></div>
+                        <div id="SoulLensBuyTile" class="SoulLensTile"><div class="ImportantStatContent"><span id="SoulLensBuy" class="SoulLensTileValue"></span><span class="SoulLensTileLabel">Average Buy</span><span id="SoulLensBuyNote" class="SoulLensTileNote"></span></div></div>
+                        <div id="SoulLensShopTile" class="SoulLensTile"><div class="ImportantStatContent"><span id="SoulLensShop" class="SoulLensTileValue"></span><span class="SoulLensTileLabel">Shop List</span><span id="SoulLensShopNote" class="SoulLensTileNote"></span></div></div>
+                        <div id="SoulLensSlTile" class="SoulLensTile"><div class="ImportantStatContent"><span id="SoulLensSl" class="SoulLensTileValue"></span><span class="SoulLensTileLabel">Statlocker</span><span id="SoulLensSlNote" class="SoulLensTileNote"></span></div></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 </div>
 
 <div class="note">
@@ -352,6 +420,8 @@
             RemoveClass(name) { el.classList.remove(name); },
             HasClass(name) { return el.classList.contains(name); },
             SetHasClass(name, on) { el.classList.toggle(name, !!on); },
+            SetImage(path) { el.style.backgroundImage = 'url("' + String(path) + '")'; },
+            SetAttributeString(key, value) { if (key === "hint") el.title = String(value); },
         };
     }
 
@@ -397,6 +467,42 @@
             " · statlocker ranks " + (ranks.state || "?") +
             " · section " + (window.SoulLensLiveBuild || "unstamped");
     };
+})();
+</script>
+<template id="soul-lens-extra">
+    <div id="SoulLensImbue" class="SoulLensSectionLabel">Imbue target</div>
+    <div id="SoulLensImbueName" class="SoulLensLine"></div>
+    <div id="SoulLensImbueTarget" class="SoulLensLine SoulLensTargetLine"></div>
+    <div id="SoulLensImbueNote" class="SoulLensFine"></div>
+    <div id="SoulLensMatch" class="SoulLensSectionLabel">Matchups</div>
+    <div id="SoulLensMatchNote" class="SoulLensFine"></div>
+    <div id="SoulLensGoodRow" class="SoulLensMatchRow"><span class="SoulLensMatchSide SoulLensUp">Good against</span>
+            <div class="SoulLensMatchTier">
+                <div id="SoulLensGood1" class="SoulLensMatchHero"><div id="SoulLensGood1Icon" class="SoulLensMatchIcon"></div><span id="SoulLensGood1Arrow" class="SoulLensMatchArrow"></span></div>
+                <div id="SoulLensGood2" class="SoulLensMatchHero"><div id="SoulLensGood2Icon" class="SoulLensMatchIcon"></div><span id="SoulLensGood2Arrow" class="SoulLensMatchArrow"></span></div>
+                <div id="SoulLensGood3" class="SoulLensMatchHero"><div id="SoulLensGood3Icon" class="SoulLensMatchIcon"></div><span id="SoulLensGood3Arrow" class="SoulLensMatchArrow"></span></div>
+            </div>
+        </div>
+        <div id="SoulLensBadRow" class="SoulLensMatchRow"><span class="SoulLensMatchSide SoulLensDown">Bad against</span>
+            <div class="SoulLensMatchTier">
+                <div id="SoulLensBad1" class="SoulLensMatchHero"><div id="SoulLensBad1Icon" class="SoulLensMatchIcon"></div><span id="SoulLensBad1Arrow" class="SoulLensMatchArrow"></span></div>
+                <div id="SoulLensBad2" class="SoulLensMatchHero"><div id="SoulLensBad2Icon" class="SoulLensMatchIcon"></div><span id="SoulLensBad2Arrow" class="SoulLensMatchArrow"></span></div>
+                <div id="SoulLensBad3" class="SoulLensMatchHero"><div id="SoulLensBad3Icon" class="SoulLensMatchIcon"></div><span id="SoulLensBad3Arrow" class="SoulLensMatchArrow"></span></div>
+            </div>
+        </div>
+    </div>
+    <div id="SoulLensDetail" class="SoulLensSectionLabel">Effective stats</div>
+    <div class="SoulLensFine">base + this item · then every item stat</div>
+    <div id="SoulLensDetailText" class="SoulLensDetailText" data-html="true"></div>
+</template>
+<script>
+// The details blocks are appended to every card's section before the shipped script
+// runs, so all three cards exercise the same render path the game uses.
+(function () {
+    const template = document.getElementById("soul-lens-extra");
+    for (const body of document.querySelectorAll(".SoulLensBody")) {
+        body.appendChild(template.content.cloneNode(true));
+    }
 })();
 </script>
 <script src="../panorama/scripts/soul_lens_build.js"></script>

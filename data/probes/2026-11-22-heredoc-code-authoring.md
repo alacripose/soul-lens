@@ -12,8 +12,8 @@ written into the turn was:
 
 that is, `cat > panorama/scripts/soul_lens.js <<'EOF' ... EOF` and `python - <<'PY' ... PY` from
 `run_terminal_command`, because `write_file` / `str_replace` were assumed to be scoped to the chat
-workspace (`C:\Users\ala\Documents\deadlock-model-forge`) while the mod lives in a sibling
-repository (`C:\Users\ala\Documents\soul-lens`).
+workspace (`<home>\Documents\deadlock-model-forge`) while the mod lives in a sibling
+repository (`<home>\Documents\soul-lens`).
 
 ## Why that is wrong
 

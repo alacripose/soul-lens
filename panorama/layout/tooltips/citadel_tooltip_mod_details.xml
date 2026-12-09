@@ -192,6 +192,49 @@
 										</Panel>
 									</Panel>
 								</Panel>
+								<Label id="SoulLensImbue" class="SoulLensSectionLabel" text="Imbue target" />
+								<Label id="SoulLensImbueName" class="SoulLensLine" text="" />
+								<Label id="SoulLensImbueTarget" class="SoulLensLine SoulLensTargetLine" text="" />
+								<Label id="SoulLensImbueNote" class="SoulLensFine" text="" />
+								<Label id="SoulLensMatch" class="SoulLensSectionLabel" text="Matchups" />
+								<Label id="SoulLensMatchNote" class="SoulLensFine" text="" />
+								<Panel id="SoulLensGoodRow" class="SoulLensMatchRow">
+									<Label class="SoulLensMatchSide SoulLensUp" text="Good against" />
+									<Panel class="SoulLensMatchTier">
+										<Panel id="SoulLensGood1" class="SoulLensMatchHero">
+											<Image id="SoulLensGood1Icon" class="SoulLensMatchIcon" scaling="stretch" />
+											<Label id="SoulLensGood1Arrow" class="SoulLensMatchArrow SoulLensUp" text="" />
+										</Panel>
+										<Panel id="SoulLensGood2" class="SoulLensMatchHero">
+											<Image id="SoulLensGood2Icon" class="SoulLensMatchIcon" scaling="stretch" />
+											<Label id="SoulLensGood2Arrow" class="SoulLensMatchArrow SoulLensUp" text="" />
+										</Panel>
+										<Panel id="SoulLensGood3" class="SoulLensMatchHero">
+											<Image id="SoulLensGood3Icon" class="SoulLensMatchIcon" scaling="stretch" />
+											<Label id="SoulLensGood3Arrow" class="SoulLensMatchArrow SoulLensUp" text="" />
+										</Panel>
+									</Panel>
+								</Panel>
+								<Panel id="SoulLensBadRow" class="SoulLensMatchRow">
+									<Label class="SoulLensMatchSide SoulLensDown" text="Bad against" />
+									<Panel class="SoulLensMatchTier">
+										<Panel id="SoulLensBad1" class="SoulLensMatchHero">
+											<Image id="SoulLensBad1Icon" class="SoulLensMatchIcon" scaling="stretch" />
+											<Label id="SoulLensBad1Arrow" class="SoulLensMatchArrow SoulLensDown" text="" />
+										</Panel>
+										<Panel id="SoulLensBad2" class="SoulLensMatchHero">
+											<Image id="SoulLensBad2Icon" class="SoulLensMatchIcon" scaling="stretch" />
+											<Label id="SoulLensBad2Arrow" class="SoulLensMatchArrow SoulLensDown" text="" />
+										</Panel>
+										<Panel id="SoulLensBad3" class="SoulLensMatchHero">
+											<Image id="SoulLensBad3Icon" class="SoulLensMatchIcon" scaling="stretch" />
+											<Label id="SoulLensBad3Arrow" class="SoulLensMatchArrow SoulLensDown" text="" />
+										</Panel>
+									</Panel>
+								</Panel>
+								<Label id="SoulLensDetail" class="SoulLensSectionLabel" text="Effective stats" />
+								<Label class="SoulLensFine" text="base + this item · then every item stat" />
+								<Label id="SoulLensDetailText" class="SoulLensDetailText" html="true" text="" />
 							</Panel>
 						</Panel>
 						<!-- soul-lens:end -->

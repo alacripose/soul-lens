@@ -33,3 +33,6 @@ data/shots/*
 !data/shots/shipped-zoom.jpg
 !data/shots/native6.jpg
 !data/shots/stale-terms-zoom6.jpg
+
+# A screenshot is a capture, not content: the layout witness is re-rendered by its tool.
+docs/layout-witness.png

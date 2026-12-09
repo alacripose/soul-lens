@@ -27,6 +27,7 @@ usage:
 from __future__ import annotations
 
 import argparse
+import concurrent.futures
 import datetime
 import hashlib
 import json
@@ -34,7 +35,9 @@ import os
 import pathlib
 import re
 import sys
+import threading
 import time
+import urllib.error
 import urllib.request
 
 try:  # script form (python tools/ingest.py) and package import (tests) both work
@@ -53,6 +56,14 @@ HERO_ITEM_URL = "https://api.deadlock-api.com/v1/analytics/item-stats?hero_id={i
 WPA_URL = "https://statlocker.gg/api/info/wpa-filtered-items"
 RANK_URL = statlocker.ANALYSIS_URL
 STEAM_INF = pathlib.Path("D:/SteamLibrary/steamapps/common/Deadlock/game/citadel/steam.inf")
+# The live item-stats endpoint buckets by enemy hero, so one request per hero answers
+# every enemy at once (44 requests, not 44 x 43). The lift is a win-rate difference in
+# percentage points: this hero's item win rate in matches against that enemy, minus
+# the same item's win rate across all of the hero's matches.
+VS_URL = HERO_ITEM_URL + "&enemy_hero_ids={enemy}&min_matches=500"
+MIN_VS_MATCHES = 500
+MIN_VS_LIFT = 1.0
+VS_WORKERS = 8
 
 # A win-rate delta from fewer matches than this is a reading of noise; the client
 # prints the count and refuses the figure instead of spending souls on it.
@@ -382,6 +393,162 @@ def live_build() -> dict:
     return values
 
 
+def hero_icon(hero: dict) -> str:
+    """The live hero's small art as an s2r path, from the asset's own filename."""
+    small = ((hero.get("images") or {}).get("icon_image_small") or "").rsplit("/", 1)[-1]
+    if small.endswith(".png"):
+        return "s2r://panorama/images/heroes/" + small[:-4] + "_psd.vtex"
+    return ""
+
+
+def item_props(raw_by_id: dict[int, dict], rows: dict[str, dict]) -> None:
+    """Every labelled, non-zero property an item carries, with its imbue role.
+
+    This is the table the expanded details block reads: the same property names the
+    game's own card uses, so a value in the block can be matched to the stock row
+    above it. Values that are zero or carry no label are not lines: a refusal is not
+    a zero, and the card does not print one either.
+    """
+    for key, row in rows.items():
+        raw = raw_by_id.get(row.get("item_id"))
+        if not raw:
+            row["props"] = []
+            row["imbue"] = False
+            continue
+        props = []
+        for name, cell in (raw.get("properties") or {}).items():
+            if not isinstance(cell, dict):
+                continue
+            label = cell.get("label")
+            value = _number(cell.get("value"))
+            if not label or value is None or value == 0:
+                continue
+            props.append({
+                "k": name,
+                "label": str(label),
+                "v": cell.get("value"),
+                "post": str(cell.get("postfix") or ""),
+                "sec": str(cell.get("tooltip_section") or ""),
+                "imp": bool(cell.get("tooltip_is_important")),
+                "imb": name.lower().startswith("imbue"),
+            })
+        props.sort(key=lambda prop: (not prop["imb"], not prop["imp"], prop["label"]))
+        row["props"] = props[:18]
+        row["imbue"] = bool(raw.get("imbue"))
+        row["target_stats"] = [prop for prop in row["props"] if prop["imb"]][:8]
+
+
+def battle_rows(hero_rows: dict[str, dict], rows: dict[str, dict],
+                heroes: list[dict], cache: pathlib.Path, *, use_cache: bool,
+                min_matches: int = MIN_VS_MATCHES, min_lift: float = MIN_VS_LIFT,
+                workers: int = VS_WORKERS, cache_only: bool = False) -> dict[str, dict]:
+    """Per hero: base stats and the live per-enemy item win-rate tiers.
+
+    One request per hero/enemy pair (the endpoint takes one enemy filter at a time)
+    is cached under `data/cache/vs-<hero>-<enemy>.json`. The tier is the item's win
+    rate in matches against that enemy minus its win rate across the hero's matches,
+    both from the live game's own item-stats rows; a pair below `min_matches` or a
+    lift inside `min_lift` is not a tier.
+    """
+    by_name = {normalize(hero.get("name", "")): hero for hero in heroes}
+    by_id = {row.get("item_id"): key for key, row in rows.items() if row.get("item_id")}
+    hero_by_id = {hero.get("id"): hero for hero in heroes}
+    out: dict[str, dict] = {}
+    for hero_key, hero_row in hero_rows.items():
+        hero = by_name.get(hero_key)
+        if not hero:
+            continue
+        hero_id = hero.get("id")
+        baseline = {}
+        for item_key, measured in (hero_row.get("wpa") or {}).items():
+            rate = measured.get("item_winrate")
+            if isinstance(rate, (int, float)):
+                baseline[item_key] = float(rate)
+
+        pairs = [enemy.get("id") for enemy in heroes
+                 if enemy.get("id") is not None and enemy.get("id") != hero_id]
+
+        def read(enemy_id: int) -> tuple[int, list]:
+            url = VS_URL.format(id=hero_id, enemy=enemy_id)
+            path = cache / f"vs-{hero_id}-{enemy_id}.json"
+            if cache_only and not path.exists():
+                return enemy_id, []
+            data = paced_fetch(url, path, use_cache=use_cache)
+            return enemy_id, data if isinstance(data, list) else []
+
+        with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, workers)) as pool:
+            responses = list(pool.map(read, pairs))
+
+        lifts: dict[str, list] = {}
+        for enemy_id, data in responses:
+            enemy = hero_by_id.get(enemy_id)
+            if not enemy:
+                continue
+            icon = hero_icon(enemy)
+            for row in data:
+                item_key = by_id.get(row.get("item_id"))
+                matches = row.get("matches") or 0
+                wins = row.get("wins") or 0
+                base = baseline.get(item_key)
+                if not item_key or base is None or matches < min_matches:
+                    continue
+                lift = (wins / matches) * 100.0 - base
+                lifts.setdefault(item_key, []).append({
+                    "n": enemy.get("name") or str(enemy_id), "i": icon,
+                    "l": round(lift, 2), "m": int(matches)})
+        tiers = {}
+        for item_key, found in lifts.items():
+            good = sorted((row for row in found if row["l"] >= min_lift),
+                          key=lambda row: row["l"], reverse=True)[:3]
+            bad = sorted((row for row in found if row["l"] <= -min_lift),
+                         key=lambda row: row["l"])[:3]
+            if good or bad:
+                tiers[item_key] = {"g": good, "b": bad}
+        starting = hero.get("starting_stats") or {}
+        base = {}
+        for key, name in (("max_health", "health"), ("light_melee_damage", "light"),
+                          ("heavy_melee_damage", "heavy"), ("stamina", "stamina"),
+                          ("base_health_regen", "regen"), ("max_move_speed", "speed")):
+            cell = starting.get(key)
+            if isinstance(cell, dict) and isinstance(cell.get("value"), (int, float)):
+                base[name] = cell["value"]
+        hero_row["base"] = base
+        hero_row["match"] = tiers
+        out[hero_key] = hero_row
+    return out
+
+
+# The live item-stats endpoint allows 200 requests per minute. A thread pool that
+# bursts every hero/enemy pair at once earns HTTP 429 and loses the whole bake, so
+# the matchup reader paces uncached requests under that ceiling and retries a 429.
+_VS_PACE = threading.Lock()
+_VS_NEXT = [0.0]
+VS_PACE_S = 0.34
+
+
+def paced_fetch(url: str, cache: pathlib.Path, *, use_cache: bool) -> object:
+    cached = use_cache and cache.exists()
+    if not cached:
+        with _VS_PACE:
+            now = time.monotonic()
+            wait = max(0.0, _VS_NEXT[0] - now)
+            _VS_NEXT[0] = max(now, _VS_NEXT[0]) + VS_PACE_S
+        if wait:
+            time.sleep(wait)
+    for attempt in range(6):
+        try:
+            return fetch(url, cache, use_cache=use_cache)
+        except urllib.error.HTTPError as error:
+            if error.code not in (429, 500, 502, 503, 504) or attempt == 5:
+                raise
+            time.sleep(5.0 * (attempt + 1))
+        except (urllib.error.URLError, TimeoutError):
+            if attempt == 5:
+                raise
+            time.sleep(5.0 * (attempt + 1))
+    raise RuntimeError("unreachable")
+
+
 def fetch(url: str, cache: pathlib.Path, *, headers: dict | None = None, use_cache: bool) -> object:
     if use_cache and cache.exists():
         try:
@@ -402,9 +569,17 @@ def main() -> int:
     parser.add_argument("--js", default="panorama/scripts/soul_lens_data.js")
     parser.add_argument("--cache", default="data/cache")
     parser.add_argument("--from-cache", action="store_true")
+    parser.add_argument("--cache-only", action="store_true",
+                        help="use cached matchup pairs and skip a missing one instead of fetching it")
     parser.add_argument("--no-heroes", action="store_true",
                         help="skip the per-hero rows (one request per hero)")
     parser.add_argument("--min-wpa-matches", type=int, default=MIN_WPA_MATCHES)
+    parser.add_argument("--min-vs-matches", type=int, default=MIN_VS_MATCHES,
+                        help="matches an item needs against one enemy hero to be a matchup row")
+    parser.add_argument("--min-vs-lift", type=float, default=MIN_VS_LIFT,
+                        help="win-rate lift in percentage points a matchup tier needs")
+    parser.add_argument("--vs-workers", type=int, default=VS_WORKERS,
+                        help="parallel live item-stats requests for the matchup bake")
     parser.add_argument("--statlocker-file", default="")
     parser.add_argument("--no-statlocker", action="store_true",
                         help="skip statlocker's per-hero rankings (one request per hero)")
@@ -496,6 +671,33 @@ def main() -> int:
             hero_row = hero_rows.setdefault(hero_key, {"name": block["name"], "buy": {}, "wpa": {}})
             hero_row["sl"] = block["rows"]
 
+    # The expanded lines and the matchup tiers are read off assets this bake already
+    # fetched, plus the live per-enemy item-stats requests. A missing property table
+    # is a refusal the block states; a failed matchup source leaves the tier block as
+    # a refusal, never as an empty-looking pass.
+    raw_by_id = {asset.get("id"): asset for asset in assets
+                 if isinstance(asset, dict) and isinstance(asset.get("id"), int)}
+    item_props(raw_by_id, rows)
+    match_source = {"state": "refused", "url": VS_URL, "pairs": 0, "rows": 0,
+                    "heroes": 0, "reason": "not read", "min_matches": args.min_vs_matches,
+                    "min_lift": args.min_vs_lift}
+    try:
+        if hero_rows and heroes:
+            battle_rows(hero_rows, rows, heroes, cache, use_cache=args.from_cache,
+                        min_matches=args.min_vs_matches, min_lift=args.min_vs_lift,
+                        workers=args.vs_workers, cache_only=args.cache_only)
+        match_source = {
+            "state": "read", "url": VS_URL,
+            "pairs": len(heroes) * max(0, len(heroes) - 1),
+            "heroes": sum(1 for hero in hero_rows.values() if hero.get("match")),
+            "match_rows": sum(len(hero.get("match") or {}) for hero in hero_rows.values()),
+            "reason": None, "min_matches": args.min_vs_matches,
+            "min_lift": args.min_vs_lift, "cache_only": args.cache_only,
+            "cached_pairs": len(list(cache.glob("vs-[0-9]*-[0-9]*.json"))),
+        }
+    except Exception as error:
+        match_source["reason"] = str(error)
+
     build = live_build()
     sources = {
         "deadlock-api": {"state": "read", "items": len(rows), "stats_rows": len(stats),
@@ -503,6 +705,7 @@ def main() -> int:
         "deadlock-api-heroes": hero_source,
         "statlocker": sl_source,
         "statlocker-ranks": rank_source,
+        "live-matchups": match_source,
         "live-game": build,
     }
     document = {
@@ -519,6 +722,16 @@ def main() -> int:
             "buy": "measured average purchase time across the matches deadlock-api holds",
             "min_matches": args.min_wpa_matches,
             "excluded": list(EXCLUDED_PREFIXES),
+            "matchup": "live item-stats filtered by enemy_hero_ids: this hero's item "
+                       "win rate against that enemy minus its item win rate across the "
+                       f"hero's matches, in percentage points; a tier needs at least "
+                       f"{args.min_vs_lift:g} pp over at least {args.min_vs_matches} "
+                       "matches against that enemy",
+            "imbue": "the item's target-only properties from the live item asset; the "
+                     "card does not name a target ability because the target is the "
+                     "player's current imbue, not a baked choice",
+            "effective": "hero starting stats plus the item's own labelled properties; "
+                         "only stats the bake can name are drawn",
         },
         "sources": sources,
         "items": dict(sorted(rows.items())),
@@ -587,6 +800,10 @@ def main() -> int:
     print(f"statlocker ranks {rank_source['state']} heroes={rank_source['heroes']} "
           f"rows={rank_source['rows']} items={rank_source['items']} "
           f"refused={rank_source['refused_heroes']} reason={rank_source['reason']}")
+    print(f"live matchups {match_source['state']} heroes={match_source.get('heroes', 0)} "
+          f"items_with_tiers={match_source.get('match_rows', 0)} "
+          f"floor={args.min_vs_matches} lift={args.min_vs_lift:g}pp "
+          f"reason={match_source['reason']}")
     print(f"live build {document['build']} {document['build_date']}")
     print(f"wrote {out}, {js} and {provenance_path}")
     return 0

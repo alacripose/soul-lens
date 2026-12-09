@@ -64,6 +64,23 @@ def tile(tile_id: str, value_id: str, note_id: str, label: str) -> str:
 
 ROWS = "".join(tile(*entry) for entry in TILES)
 
+
+def match_cell(prefix: str, index: int) -> str:
+    tone = "SoulLensUp" if prefix == "Good" else "SoulLensDown"
+    return (
+        f'\t\t\t\t\t\t\t\t\t\t<Panel id="SoulLens{prefix}{index}" class="SoulLensMatchHero">\n'
+        f'\t\t\t\t\t\t\t\t\t\t\t<Image id="SoulLens{prefix}{index}Icon" class="SoulLensMatchIcon" scaling="stretch" />\n'
+        f'\t\t\t\t\t\t\t\t\t\t\t<Label id="SoulLens{prefix}{index}Arrow" class="SoulLensMatchArrow {tone}" text="" />\n'
+        "\t\t\t\t\t\t\t\t\t\t</Panel>\n"
+    )
+
+
+GOOD_CELLS = "".join(match_cell("Good", index) for index in range(1, 4))
+BAD_CELLS = "".join(match_cell("Bad", index) for index in range(1, 4))
+
+# The additions are Labels, not nested flow Panels: a Panorama Panel has no
+# intrinsic height, which is what collapsed the earlier headings onto their content.
+# A Label sizes to its text, and the only Panels left are the fixed 46px hero tiles.
 PANEL = (
     '\t\t\t\t\t\t<!-- soul-lens:begin (tools/check_live.py removes this block before comparing) -->\n'
     '\t\t\t\t\t\t<Panel id="SoulLens" class="SoulLens TopBottomFlow" hittest="false" hittestchildren="false">\n'
@@ -75,7 +92,30 @@ PANEL = (
     '\t\t\t\t\t\t\t\t<Panel id="SoulLensGrid" class="SoulLensGrid">\n'
     + ROWS
     + "\t\t\t\t\t\t\t\t</Panel>\n"
-    "\t\t\t\t\t\t\t</Panel>\n"
+    + (
+        '\t\t\t\t\t\t\t\t<Label id="SoulLensImbue" class="SoulLensSectionLabel" text="Imbue target" />\n'
+        '\t\t\t\t\t\t\t\t<Label id="SoulLensImbueName" class="SoulLensLine" text="" />\n'
+        '\t\t\t\t\t\t\t\t<Label id="SoulLensImbueTarget" class="SoulLensLine SoulLensTargetLine" text="" />\n'
+        '\t\t\t\t\t\t\t\t<Label id="SoulLensImbueNote" class="SoulLensFine" text="" />\n'
+        '\t\t\t\t\t\t\t\t<Label id="SoulLensMatch" class="SoulLensSectionLabel" text="Matchups" />\n'
+        '\t\t\t\t\t\t\t\t<Label id="SoulLensMatchNote" class="SoulLensFine" text="" />\n'
+        '\t\t\t\t\t\t\t\t<Panel id="SoulLensGoodRow" class="SoulLensMatchRow">\n'
+        '\t\t\t\t\t\t\t\t\t<Label class="SoulLensMatchSide SoulLensUp" text="Good against" />\n'
+        '\t\t\t\t\t\t\t\t\t<Panel class="SoulLensMatchTier">\n'
+        + GOOD_CELLS
+        + "\t\t\t\t\t\t\t\t\t</Panel>\n"
+        "\t\t\t\t\t\t\t\t</Panel>\n"
+        '\t\t\t\t\t\t\t\t<Panel id="SoulLensBadRow" class="SoulLensMatchRow">\n'
+        '\t\t\t\t\t\t\t\t\t<Label class="SoulLensMatchSide SoulLensDown" text="Bad against" />\n'
+        '\t\t\t\t\t\t\t\t\t<Panel class="SoulLensMatchTier">\n'
+        + BAD_CELLS
+        + "\t\t\t\t\t\t\t\t\t</Panel>\n"
+        "\t\t\t\t\t\t\t\t</Panel>\n"
+        '\t\t\t\t\t\t\t\t<Label id="SoulLensDetail" class="SoulLensSectionLabel" text="Effective stats" />\n'
+        '\t\t\t\t\t\t\t\t<Label class="SoulLensFine" text="base + this item · then every item stat" />\n'
+        '\t\t\t\t\t\t\t\t<Label id="SoulLensDetailText" class="SoulLensDetailText" html="true" text="" />\n'
+    )
+    + "\t\t\t\t\t\t\t</Panel>\n"
     "\t\t\t\t\t\t</Panel>\n"
     '\t\t\t\t\t\t<!-- soul-lens:end -->\n'
 )

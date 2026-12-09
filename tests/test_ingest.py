@@ -155,5 +155,90 @@ class Normalize(unittest.TestCase):
         self.assertEqual(ingest.normalize(""), "")
 
 
+class Properties(unittest.TestCase):
+    def test_only_labelled_non_zero_properties_are_lines(self):
+        assets = [{"id": 7, "imbue": "imbue_active", "properties": {
+            "ImbueAbilityLifesteal": {"label": "Imbued Lifesteal", "value": "22", "postfix": "%"},
+            "TechDamagePercent": {"label": "Damage", "value": "50", "postfix": "%"},
+            "ZeroThing": {"label": "Nothing", "value": "0"},
+            "Unlabelled": {"value": "9"},
+        }}]
+        rows = {"reverb": {"item_id": 7}}
+        ingest.item_props({asset["id"]: asset for asset in assets}, rows)
+        self.assertTrue(rows["reverb"]["imbue"])
+        self.assertEqual([prop["k"] for prop in rows["reverb"]["props"]],
+                         ["ImbueAbilityLifesteal", "TechDamagePercent"])
+        self.assertEqual([prop["k"] for prop in rows["reverb"]["target_stats"]],
+                         ["ImbueAbilityLifesteal"])
+
+    def test_a_missing_item_asset_is_not_a_zero(self):
+        rows = {"unknown": {"item_id": 99}}
+        ingest.item_props({}, rows)
+        self.assertFalse(rows["unknown"]["imbue"])
+        self.assertEqual(rows["unknown"]["props"], [])
+
+
+class BattleRows(unittest.TestCase):
+    heroes = [
+        {"id": 13, "name": "Haze", "starting_stats": {
+            "max_health": {"value": 730}, "light_melee_damage": {"value": 50},
+            "heavy_melee_damage": {"value": 116}}},
+        {"id": 3, "name": "Vindicta", "images": {
+            "icon_image_small": "https://example.test/images/heroes/hornet_sm.png"}},
+        {"id": 6, "name": "Abrams"},
+    ]
+    rows = {
+        "mystic reverb": {"item_id": 7},
+        "glass cannon": {"item_id": 8},
+        "tiny sample": {"item_id": 9},
+    }
+    hero_rows = {"haze": {"name": "Haze", "wpa": {
+        "mystic reverb": {"item_winrate": 50.0},
+        "glass cannon": {"item_winrate": 50.0},
+        "tiny sample": {"item_winrate": 50.0},
+    }}}
+
+    @staticmethod
+    def fake_fetch(url, cache, *, headers=None, use_cache=True):
+        if "enemy_hero_ids=3" in url:
+            return [
+                {"item_id": 7, "wins": 600, "losses": 400, "matches": 1000},
+                {"item_id": 8, "wins": 400, "losses": 600, "matches": 1000},
+                {"item_id": 9, "wins": 99, "losses": 1, "matches": 100},
+            ]
+        if "enemy_hero_ids=6" in url:
+            return [{"item_id": 7, "wins": 450, "losses": 550, "matches": 1000}]
+        return []
+
+    def test_live_matchup_tiers_use_the_win_rate_lift(self):
+        from unittest import mock
+        rows = {key: dict(value) for key, value in self.hero_rows.items()}
+        with mock.patch.object(ingest, "fetch", side_effect=self.fake_fetch):
+            ingest.battle_rows(rows, self.rows, self.heroes, pathlib.Path("unused"),
+                               use_cache=True, min_matches=500, min_lift=1.0, workers=2)
+        tiers = rows["haze"]["match"]
+        self.assertEqual([row["n"] for row in tiers["mystic reverb"]["g"]], ["Vindicta"])
+        self.assertEqual(tiers["mystic reverb"]["g"][0]["l"], 10.0)
+        self.assertEqual([row["n"] for row in tiers["mystic reverb"]["b"]], ["Abrams"])
+        self.assertEqual([row["n"] for row in tiers["glass cannon"]["b"]], ["Vindicta"])
+        # The 99% win rate over 100 matches is below the match floor, not a tier.
+        self.assertNotIn("tiny sample", tiers)
+        self.assertEqual(tiers["mystic reverb"]["g"][0]["m"], 1000)
+
+    def test_the_hero_icon_is_the_live_asset_name(self):
+        self.assertEqual(ingest.hero_icon(self.heroes[1]),
+                         "s2r://panorama/images/heroes/hornet_sm_psd.vtex")
+        self.assertEqual(ingest.hero_icon({"images": {}}), "")
+
+    def test_base_stats_come_from_the_live_hero(self):
+        from unittest import mock
+        rows = {"haze": dict(self.hero_rows["haze"], wpa={})}
+        with mock.patch.object(ingest, "fetch", side_effect=self.fake_fetch):
+            ingest.battle_rows(rows, self.rows, self.heroes, pathlib.Path("unused"),
+                               use_cache=True, workers=2)
+        self.assertEqual(rows["haze"]["base"]["health"], 730)
+        self.assertEqual(rows["haze"]["base"]["heavy"], 116)
+
+
 if __name__ == "__main__":
     unittest.main()
