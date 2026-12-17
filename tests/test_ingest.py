@@ -146,6 +146,37 @@ class ShippedData(unittest.TestCase):
         text = json.dumps(self.document)
         self.assertNotIn(":\\", text)
         self.assertNotIn(":\\", (ROOT / "panorama" / "scripts" / "soul_lens_data.js").read_text(encoding="utf-8"))
+        self.assertNotIn(":\\", (ROOT / "data" / "interactions.json").read_text(encoding="utf-8"))
+
+    def test_interactions_carry_named_evidence_offline(self):
+        interactions = self.document.get("interactions") or {}
+        self.assertEqual(interactions.get("schema"), "soul-lens.interactions/1")
+        self.assertEqual(interactions.get("build"), "6913")
+        self.assertEqual(self.document["sources"]["interactions"]["state"], "read")
+        self.assertEqual(len(interactions.get("heroes") or {}), 44)
+        self.assertEqual(len(interactions.get("items") or {}), len(self.items))
+        for key, item in interactions["items"].items():
+            for entry in item.get("incoming") or []:
+                self.assertTrue(entry.get("stat_label"), key)
+                self.assertTrue(entry.get("owner_name"), key)
+                self.assertIn(entry.get("dir"), ("up", "down"), key)
+                self.assertTrue(entry.get("evidence"), key)
+        for key, hero in interactions["heroes"].items():
+            for ability in hero.get("abilities") or []:
+                for entry in ability.get("entries") or []:
+                    self.assertTrue(entry.get("stat_label"), key)
+                    self.assertTrue(entry.get("owner_name"), key)
+                    self.assertIn(entry.get("dir"), ("up", "down"), key)
+                    self.assertTrue(entry.get("evidence"), key)
+            for entry in hero.get("scalings") or []:
+                self.assertTrue(entry.get("stat_label"), key)
+                self.assertTrue(entry.get("owner_name"), key)
+                self.assertIn(entry.get("dir"), ("up", "down"), key)
+                self.assertTrue(entry.get("evidence"), key)
+        special = interactions.get("special") or []
+        self.assertEqual({row["id"] for row in special},
+                         {"magic-carpet-sprint", "magic-carpet-move-speed"})
+        self.assertIn("transcript", interactions["sources"]["transcript"]["path"])
 
 
 class Normalize(unittest.TestCase):

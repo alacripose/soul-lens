@@ -114,6 +114,9 @@ PANEL = (
         '\t\t\t\t\t\t\t\t<Label id="SoulLensDetail" class="SoulLensSectionLabel" text="Effective stats" />\n'
         '\t\t\t\t\t\t\t\t<Label class="SoulLensFine" text="base + this item · then every item stat" />\n'
         '\t\t\t\t\t\t\t\t<Label id="SoulLensDetailText" class="SoulLensDetailText" html="true" text="" />\n'
+        '\t\t\t\t\t\t\t\t<Label id="SoulLensIx" class="SoulLensSectionLabel" text="Hidden interactions" />\n'
+        '\t\t\t\t\t\t\t\t<Label id="SoulLensIxNote" class="SoulLensFine" text="" />\n'
+        '\t\t\t\t\t\t\t\t<Label id="SoulLensIxText" class="SoulLensIxText" html="true" text="" />\n'
     )
     + "\t\t\t\t\t\t\t</Panel>\n"
     "\t\t\t\t\t\t</Panel>\n"

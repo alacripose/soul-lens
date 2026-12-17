@@ -102,6 +102,31 @@ inner content, and the visible count picks the card's own split — two across a
 spirit item keeps the witness's 2x2 shape and the full six use the 3-up row the
 card gives its important attributes.
 
+## 2026-12-17 — hidden stat interactions, shown where the item is hovered
+
+The shop card answers what an item gives; it does not say which other stats feed
+it or which abilities an item's stats feed. The Hidden interactions block sits
+under the expanded stats as one auto-sized `html="true"` Label. Each line is
+`Target · Source stat → Property ↑/↓ · [evidence]`, so the direction is the only
+value shown — never an invented coefficient. Incoming entries describe the
+hovered item's own scaling properties; outgoing entries filter the current shop
+hero's signature ability and hero-level scaling entries to stats the hovered item
+grants. A hero header is required for outgoing rows, while incoming rows and the
+Magic Carpet transcript edges draw without one.
+
+The two Magic Carpet edges (Sprint Speed and Move Speed → Bonus Fly Speed) are
+marked `transcript + abilities.vdata` and the note line says transcript edges
+have no explicit scale field. They exist because the auto-caption only points at
+the interaction; live vdata confirms the target property and the source-stat
+grants, but does not encode the scale link. Pure data scalings carry
+`abilities.vdata` or `heroes.vdata`.
+
+Build honesty follows the weapon-terms rule: interactions declare build `6913`,
+and the block draws only when `SoulLensLiveBuild` matches. A mismatch or missing
+bake is a named refusal in the section, not stale rows; an unknown item collapses
+the whole Soul Lens section, and an item with no entries collapses just this
+block.
+
 ## 2026-11-22 — the copy is checked, not trusted
 
 The mod's layout file is the live build's file plus additions, and

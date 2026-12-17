@@ -152,6 +152,32 @@
     color: #CDCDCD;
 }
 
+/* Hidden stat interactions: one auto-sized Label, one line per target, with the
+   source stat, the stat it changes and its direction; the evidence tag closes
+   each line. */
+.SoulLensIxText {
+    width: 100%;
+    font-size: 11px;
+    line-height: 15px;
+    color: #CDCDCD;
+    margin-top: 2px;
+}
+
+.SoulLensIxTarget {
+    color: colorCommonOffWhite;
+    font-weight: bold;
+}
+
+.SoulLensIxStat {
+    color: #CDCDCD;
+}
+
+.SoulLensIxRef {
+    color: #CDCDCD;
+    opacity: 0.45;
+    font-size: 10px;
+}
+
 .SoulLensStatName {
     color: #CDCDCD;
 }

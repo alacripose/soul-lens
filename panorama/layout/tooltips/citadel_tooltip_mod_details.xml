@@ -7,6 +7,7 @@
 		<include src="s2r://panorama/styles/tooltips/citadel_mod_tooltip_shared.vcss" />
 		<include src="s2r://panorama/styles/ability_property_icons.vcss" />
 		<include src="s2r://panorama/styles/tooltips/citadel_tooltip_mod_details.vcss" />
+		<include src="s2r://panorama/styles/citadel_disabled_enemy_abilities.vcss" />
 		<include src="file://{resources}/styles/soul_lens.css" />
 	</styles>
 	<scripts>
@@ -84,6 +85,12 @@
 				<Label class="componentModName" text="{s:modName}" />
 			</Panel>
 		</snippet>
+		<snippet name="DisabledEnemyAbilitiesEntry">
+			<Panel class="DisabledEnemyAbilitiesEntry">
+				<Image id="DisabledEnemyHeroIcon" class="hero_icon" scaling="stretch-to-fit-preserve-aspect" />
+				<Panel id="DisabledEnemyAbilityIcons" class="LeftRightFlow" />
+			</Panel>
+		</snippet>
 		<snippet name="ImbuementSourceSnippet">
 			<Panel class="ImbuementSource LeftRightFlow">
 				<Label class="ModImbuedLabel" text="#Citadel_Shop_AbilityIsImbuing" />
@@ -101,9 +108,6 @@
 						<Panel id="EnhancedIndicator">
 							<Label text="#Citadel_ItemDraft_Enhanced" />
 							<Panel class="enhancedIcon" />
-						</Panel>
-						<Panel id="CorruptedIndicator">
-							<SplitLabel id="CorruptedLabel" text="#Citadel_Item_Corrupted" />
 						</Panel>
 						<Panel id="HeaderContents">
 							<Panel id="ModImage" class="mod_icon" />
@@ -235,6 +239,9 @@
 								<Label id="SoulLensDetail" class="SoulLensSectionLabel" text="Effective stats" />
 								<Label class="SoulLensFine" text="base + this item · then every item stat" />
 								<Label id="SoulLensDetailText" class="SoulLensDetailText" html="true" text="" />
+								<Label id="SoulLensIx" class="SoulLensSectionLabel" text="Hidden interactions" />
+								<Label id="SoulLensIxNote" class="SoulLensFine" text="" />
+								<Label id="SoulLensIxText" class="SoulLensIxText" html="true" text="" />
 							</Panel>
 						</Panel>
 						<!-- soul-lens:end -->
@@ -242,6 +249,14 @@
 							<Panel class="brawl_icon" />
 							<Label text="#Citadel_StreetBrawl_Tooltip_Modified" />
 						</Panel>
+					</Panel>
+					<Panel id="DisabledEnemyAbilitiesContainer" class="DisabledEnemyAbilitiesContainer">
+						<Label class="DisabledEnemyAbilitiesLabel" text="#Citadel_ItemDisablesEnemyAbilities" />
+						<Panel id="DisabledEnemyAbilitiesList" class="DisabledEnemyAbilitiesList" />
+					</Panel>
+					<Panel id="DisabledEnemyFlyingAbilitiesContainer" class="DisabledEnemyAbilitiesContainer">
+						<Label class="DisabledEnemyAbilitiesLabel" text="#Citadel_ItemDisablesEnemyFlyingAbilities" />
+						<Panel id="DisabledEnemyFlyingAbilitiesList" class="DisabledEnemyAbilitiesList" />
 					</Panel>
 					<Panel id="OwnedByContainer">
 						<Label class="OwnedByLabel" text="#Citadel_ItemOwnedBy" />

@@ -94,7 +94,27 @@ def shipped() -> tuple[str, bool, str]:
         ranked = sum(1 for hero in (document.get("heroes") or {}).values() if hero.get("sl"))
         if not ranked:
             problems.append("statlocker ranking says read but no hero carries rows")
-    for path in (data, js, *ROOT.glob("panorama/**/*.js")):
+    interactions_path = ROOT / "data" / "interactions.json"
+    interactions = document.get("interactions") or {}
+    if not interactions_path.exists():
+        problems.append("data/interactions.json is missing")
+    if interactions.get("schema") != "soul-lens.interactions/1":
+        problems.append("interactions schema is not soul-lens.interactions/1")
+    if not interactions.get("build") or interactions["build"] == "unknown":
+        problems.append("interactions bake has no live build")
+    ix_items = interactions.get("items") or {}
+    ix_heroes = interactions.get("heroes") or {}
+    if len(ix_items) != len(items):
+        problems.append(f"interactions cover {len(ix_items)} items, catalogue has {len(items)}")
+    if len(ix_heroes) != len(document.get("heroes") or {}):
+        problems.append(f"interactions cover {len(ix_heroes)} heroes, catalogue has {len(document.get('heroes') or {})}")
+    ix_sources = document.get("sources", {}).get("interactions") or {}
+    if ix_sources.get("state") != "read" or ix_sources.get("build") != interactions.get("build"):
+        problems.append("interactions source state is not read for its build")
+    scan_paths = [data, js, interactions_path, *ROOT.glob("panorama/**/*.js")]
+    for path in scan_paths:
+        if not path.exists():
+            continue
         text = path.read_text(encoding="utf-8")
         if DRIVE.search(text):
             problems.append(f"{path.relative_to(ROOT)} carries a machine path")
@@ -102,6 +122,7 @@ def shipped() -> tuple[str, bool, str]:
         return "shipped", False, "; ".join(problems)
     ranked = sum(1 for hero in (document.get("heroes") or {}).values() if hero.get("sl"))
     return "shipped", True, (f"{len(items)} items, build {document['build']}, "
+                             f"interactions {len(ix_items)} items/{len(ix_heroes)} heroes on build {interactions['build']}, "
                              f"statlocker ranks {ranks.get('state')} on {ranked} hero(es), no machine path")
 
 

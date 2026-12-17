@@ -194,6 +194,10 @@
     .SoulLensTargetLine { color: var(--green); }
     .SoulLensFine { font-size: 11px; color: var(--muted); opacity: 0.45; }
     .SoulLensDetailText { font-size: 12px; line-height: 17px; color: var(--muted); }
+    .SoulLensIxText { font-size: 11px; line-height: 15px; color: var(--muted); margin-top: 2px; }
+    .SoulLensIxTarget { color: #fff3d6; font-weight: 700; }
+    .SoulLensIxStat { color: var(--muted); }
+    .SoulLensIxRef { color: var(--muted); opacity: 0.45; font-size: 10px; }
     .SoulLensStatName { color: var(--muted); }
     .SoulLensStatValue { color: #fff3d6; font-weight: 700; }
     .SoulLensStatNote { color: var(--muted); opacity: 0.45; font-size: 10px; }
@@ -240,6 +244,10 @@
         shows the weapon tile set; the unknown item shows the section collapsing rather than drawing
         an empty one. The matchup reads are the live <code>item-stats</code> lift for this hero
         against each enemy, and the target block names the live item asset, not a third-party bake.
+        The fifth card is the hidden-interactions block: Magic Carpet on Sinclair lists its own
+        incoming scaling (including Sprint Speed and Move Speed -> Bonus Fly Speed, attributed to
+        the transcript and live vdata) and the signature abilities its Spirit Power and Duration feed,
+        plus Sinclair's hero-level Spirit Power -> Move Speed scaling, each with its evidence tag.
     </p>
 </header>
 
@@ -321,6 +329,36 @@
             <div class="mod_view" id="ModView">
                 <div class="mod_name_area"><span class="modName">A Later Patch Item</span></div>
                 <div id="ItemCostContainer"><span id="ItemCost">3200</span></div>
+            </div>
+            <div id="SoulLens" class="SoulLens">
+                <div class="SoulLensHeader"><span id="SoulLensHead" class="ActivePassiveLabel">Soul Lens</span></div>
+                <div class="SoulLensBody">
+                    <div id="SoulLensSummary" class="SoulLensSummary ModInfoLabel" data-html="true"></div>
+                    <div id="SoulLensGrid" class="SoulLensGrid">
+                        <div id="SoulLensWpTile" class="SoulLensTile"><div class="ImportantStatContent"><span id="SoulLensWp" class="SoulLensTileValue"></span><span class="SoulLensTileLabel">Weapon Power</span><span id="SoulLensWpNote" class="SoulLensTileNote"></span></div></div>
+                        <div id="SoulLensWpaTile" class="SoulLensTile"><div class="ImportantStatContent"><span id="SoulLensWpa" class="SoulLensTileValue"></span><span class="SoulLensTileLabel">WPA</span><span id="SoulLensWpaNote" class="SoulLensTileNote"></span></div></div>
+                        <div id="SoulLensDpsTile" class="SoulLensTile"><div class="ImportantStatContent"><span id="SoulLensDps" class="SoulLensTileValue"></span><span class="SoulLensTileLabel">Standing DPS</span><span id="SoulLensDpsNote" class="SoulLensTileNote"></span></div></div>
+                        <div id="SoulLensBuyTile" class="SoulLensTile"><div class="ImportantStatContent"><span id="SoulLensBuy" class="SoulLensTileValue"></span><span class="SoulLensTileLabel">Average Buy</span><span id="SoulLensBuyNote" class="SoulLensTileNote"></span></div></div>
+                        <div id="SoulLensShopTile" class="SoulLensTile"><div class="ImportantStatContent"><span id="SoulLensShop" class="SoulLensTileValue"></span><span class="SoulLensTileLabel">Shop List</span><span id="SoulLensShopNote" class="SoulLensTileNote"></span></div></div>
+                        <div id="SoulLensSlTile" class="SoulLensTile"><div class="ImportantStatContent"><span id="SoulLensSl" class="SoulLensTileValue"></span><span class="SoulLensTileLabel">Statlocker</span><span id="SoulLensSlNote" class="SoulLensTileNote"></span></div></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="frame">
+        <h2>hidden interactions · Magic Carpet as Sinclair</h2>
+        <div class="ModHoverContents">
+            <span class="HeroContext HeroFavoritesHeaderLabel">Sinclair's Recommended Mods</span>
+            <div class="ShopContext" id="ShopModsRecommended">
+                <div class="mod_view"><span class="modName">Magic Carpet</span></div>
+                <div class="mod_view"><span class="modName">Duration Extender</span></div>
+                <div class="mod_view"><span class="modName">Trophy Collector</span></div>
+            </div>
+            <div class="mod_view" id="ModView">
+                <div class="mod_name_area"><span class="modName">Magic Carpet</span></div>
+                <div id="ItemCostContainer"><span id="ItemCost">6200</span></div>
             </div>
             <div id="SoulLens" class="SoulLens">
                 <div class="SoulLensHeader"><span id="SoulLensHead" class="ActivePassiveLabel">Soul Lens</span></div>
@@ -461,10 +499,12 @@
         for (const card of cards) await runFor(card);
         const doc = window.SoulLensData;
         const ranks = doc.sources["statlocker-ranks"] || {};
+        const ix = doc.interactions || {};
         document.getElementById("state").textContent =
             "data " + doc.schema + " · build " + doc.build + " " + (doc.build_date || "") +
             " · items " + Object.keys(doc.items).length +
             " · statlocker ranks " + (ranks.state || "?") +
+            " · interactions " + (ix.build || "none") + "/" + Object.keys(ix.items || {}).length +
             " · section " + (window.SoulLensLiveBuild || "unstamped");
     };
 })();
@@ -494,6 +534,9 @@
     <div id="SoulLensDetail" class="SoulLensSectionLabel">Effective stats</div>
     <div class="SoulLensFine">base + this item · then every item stat</div>
     <div id="SoulLensDetailText" class="SoulLensDetailText" data-html="true"></div>
+    <div id="SoulLensIx" class="SoulLensSectionLabel">Hidden interactions</div>
+    <div id="SoulLensIxNote" class="SoulLensFine"></div>
+    <div id="SoulLensIxText" class="SoulLensIxText" data-html="true"></div>
 </template>
 <script>
 // The details blocks are appended to every card's section before the shipped script
