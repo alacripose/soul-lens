@@ -4,7 +4,7 @@
  "build": "6913",
  "vpk": "game/citadel/pak01_dir.vpk",
  "s2v": "Source2Viewer-CLI.exe",
- "source": "installed build through S2V",
+ "source": "saved copy /mnt/f/Documents/systems_orchestration_manager/.work/buffy-soul-lens-hidden-stats/live6913/tooltips/panorama/layout/tooltips/citadel_tooltip_mod_details.xml",
  "live_digest": "c8d20e5e74d6233313f37e9f764ddc4c",
  "mod_body_digest": "c8d20e5e74d6233313f37e9f764ddc4c",
  "same": true

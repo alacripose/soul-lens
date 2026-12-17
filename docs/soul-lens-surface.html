@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Soul Lens — passive-section witness</title>
+<title>Soul Lens — secondary overlay layout witness</title>
 <style>
     :root {
         --ink: #efe3c8;
@@ -12,7 +12,7 @@
         --red: #ff6a6a;
         --gold: #c8a04a;
         --mono: "IBM Plex Mono", "Cascadia Mono", ui-monospace, monospace;
-        --sans: "Archivo", "Segoe UI", system-ui, sans-serif;
+        --sans: "Archivo", "Jost", "Segoe UI", system-ui, sans-serif;
     }
     * { box-sizing: border-box; }
     body {
@@ -20,9 +20,9 @@
         background: #0a0907;
         color: var(--ink);
         font-family: var(--sans);
-        padding: 40px 32px 56px;
+        padding: 36px 28px 52px;
     }
-    header { max-width: 1180px; margin: 0 auto 28px; }
+    header { max-width: 1180px; margin: 0 auto 26px; }
     .eyebrow {
         font-family: var(--mono);
         font-size: 11px;
@@ -30,15 +30,15 @@
         color: var(--gold);
         text-transform: uppercase;
     }
-    h1 { font-size: 30px; margin: 8px 0 6px; font-weight: 600; letter-spacing: -0.01em; }
-    p.lead { color: #a09a8c; max-width: 78ch; line-height: 1.55; margin: 0; font-size: 14px; }
-    .grid {
+    h1 { font-size: 29px; margin: 8px 0 6px; font-weight: 600; letter-spacing: -0.01em; }
+    p.lead { color: #a09a8c; max-width: 82ch; line-height: 1.55; margin: 0; font-size: 14px; }
+    .stage {
         max-width: 1180px;
-        margin: 32px auto 0;
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
-        gap: 24px;
-        align-items: start;
+        margin: 30px auto 0;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 34px;
+        align-items: flex-start;
     }
     .frame { border: 1px solid #2a261d; background: #11100d; padding: 14px; }
     .frame h2 {
@@ -49,174 +49,103 @@
         text-transform: uppercase;
         margin: 0 0 12px;
     }
+    .caption { color: #8d877b; font-size: 12px; line-height: 1.5; margin: 10px 0 0; max-width: 450px; }
 
-    /* The card's own brown plate, close to the shop tooltip this mod rides in. */
-    .ModHoverContents {
-        width: 470px;
+    /* Stock item card: brown plate, own header, stats and native Passive box only. */
+    .stock {
+        width: 450px;
         max-width: 100%;
         background: linear-gradient(180deg, #735726 0%, #61471d 55%, #553d18 100%);
         border: 1px solid #8a6b31;
-        padding: 0 0 10px;
         box-shadow: 0 10px 30px #00000066;
+        padding: 15px 15px 18px;
     }
-    .HeroContext, .ShopContext { display: none; }
-    .mod_view { padding: 12px 14px 0; }
-    .mod_name_area { display: flex; align-items: baseline; gap: 8px; }
-    .modName { font-size: 19px; letter-spacing: 0.01em; color: #fff3d6; }
-    #ItemCostContainer { margin-top: 2px; }
-    #ItemCost { font-family: var(--mono); font-size: 13px; color: #ffed79; }
-    #ItemCost::before { content: "◆ "; color: #ffed79; }
-
-    /* The item's own passive, drawn the way the stock card draws it. This is the
-       block the screenshot showed above the old raw rows. */
-    .NativePassive { margin-top: 10px; }
-    .NativeHeader {
+    .stock .name { font-size: 21px; color: #fff3d6; font-weight: 600; }
+    .stock .cost { font-family: var(--mono); font-size: 13px; color: #ffed79; margin-top: 2px; }
+    .stock .cost::before { content: "◆ "; }
+    .stock .statline { display: flex; gap: 10px; margin-top: 12px; font-size: 14px; color: var(--muted); }
+    .stock .statline b { color: #fff; }
+    .stock .native-passive { margin-top: 14px; }
+    .native-head {
         height: 32px;
         display: flex;
         align-items: center;
         background: rgba(16, 19, 13, 0.56);
     }
-    .NativeHeader span {
+    .native-head span {
         margin-left: 10px;
         font-style: italic;
         font-weight: 600;
         opacity: 0.5;
     }
-    .NativeBody { padding: 8px 14px 0 10px; }
-    .NativeBody p { margin: 0 0 10px; font-size: 16px; line-height: 20px; color: var(--muted); }
-    .NativeBody b { color: #f8f8f8; font-weight: 600; }
-    .NativeStats { display: flex; gap: 2px; }
-    .NativeStat {
-        flex: 1 1 0;
-        background: rgba(0, 0, 0, 0.375);
-        min-height: 58px;
+    .native-body { padding: 8px 2px 2px 10px; }
+    .native-body p { margin: 0 0 10px; font-size: 16px; line-height: 21px; color: var(--muted); }
+    .native-body b { color: #f8f8f8; font-weight: 600; }
+    .tile-row { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
+    .tile {
+        background: #00000060;
+        min-height: 76px;
         display: flex;
         flex-direction: column;
         align-items: center;
         justify-content: center;
-        gap: 1px;
-        padding: 5px;
+        text-align: center;
+        padding: 6px;
     }
-    .NativeValue { font-size: 22px; font-weight: 700; color: var(--green); }
-    .NativeLabel { font-size: 13px; color: var(--muted); opacity: 0.8; }
-    .NativeDuration {
-        margin-top: 2px;
-        padding: 6px 8px;
-        background: rgba(0, 0, 0, 0.375);
-        font-size: 13px;
-        color: var(--muted);
-    }
-    .NativeDuration b { color: #f8f8f8; }
+    .tile.three { width: calc(33.333% - 4px); }
+    .tile.two { width: calc(50% - 4px); }
+    .tile .value { font-size: 23px; line-height: 27px; font-weight: 700; color: #fff; }
+    .tile .value.gain { color: var(--green); }
+    .tile .value.loss { color: var(--red); }
+    .tile .type { font-size: 13px; line-height: 15px; color: #fff3d6; }
+    .tile .note { font-size: 11px; line-height: 13px; opacity: 0.55; color: var(--muted); }
 
-    /* Soul Lens: the same header, summary and stat-box language, filled by the
-       shipped script. These class names are the mod's own. */
-    .SoulLens { width: 100%; margin-top: 10px; }
-    .SoulLensHeader {
-        height: 32px;
-        display: flex;
-        align-items: center;
-        background: rgba(16, 19, 13, 0.56);
+    /* Native tooltip shell (#Contents) used by the game's TooltipBase. */
+    .tooltip-shell {
+        width: 482px;
+        max-width: 100%;
+        background: #181716;
+        border: 1px solid rgba(255, 255, 255, 0.025);
+        border-radius: 8px;
+        padding: 8px 16px 10px 16px;
+        box-shadow: 0 12px 32px #00000088;
+        position: relative;
     }
-    .SoulLensHeader .ActivePassiveLabel {
-        margin-left: 10px;
-        font-style: italic;
-        font-weight: 600;
-        opacity: 0.5;
-        color: var(--ink);
+    .tooltip-shell::before {
+        content: "";
+        position: absolute;
+        left: -17px;
+        top: 38px;
+        width: 24px;
+        height: 24px;
+        border-left: 10px solid rgba(205, 205, 205, 0.12);
+        border-top: 10px solid transparent;
+        border-bottom: 10px solid transparent;
     }
-    .SoulLensBody { padding: 8px 14px 2px 10px; }
-    .SoulLensSummary {
-        width: 100%;
-        color: var(--muted);
-        font-size: 16px;
-        line-height: 20px;
-    }
-    .SoulLensSummary .highlight { color: #f8f8f8; font-weight: 600; }
-    .SoulLensSummary .isNegative { color: var(--red); font-weight: 600; }
-    .SoulLensGrid { display: flex; flex-wrap: wrap; margin-top: 8px; }
-    .SoulLensTile {
-        width: 49%;
-        min-height: 60px;
-        margin: 0 2px 2px 0;
-        padding: 0;
-        background: rgba(0, 0, 0, 0.375);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-    }
-    .SoulLensTile .ImportantStatContent {
-        width: 100%;
-        padding: 5px 6px 6px;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-    }
-    .SoulLensTileValue {
-        width: 100%;
-        text-align: center;
-        font-size: 22px;
-        font-weight: 700;
-        color: #ffefd7;
-    }
-    .SoulLensTileLabel {
-        width: 100%;
-        text-align: center;
-        font-size: 13px;
-        color: var(--muted);
-        opacity: 0.75;
-    }
-    .SoulLensTileNote {
-        width: 100%;
-        text-align: center;
-        font-size: 11px;
-        color: var(--muted);
-        opacity: 0.4;
-    }
-    .SoulLensThreeUpTile { width: 32.5%; }
-    .SoulLensGain .SoulLensTileValue { color: var(--green); }
-    .SoulLensLoss .SoulLensTileValue { color: var(--red); }
-    .SoulLensRefused .SoulLensTileValue { color: var(--muted); opacity: 0.55; font-size: 14px; }
-    .SoulLensHidden { display: none !important; }
-
-    /* Imbue target, matchups and the expanded stat block. These are Labels in the
-       game layout, so they carry their own height; only the hero tiles are boxes. */
-    .SoulLensSectionLabel {
-        margin-top: 8px;
-        padding-top: 6px;
-        border-top: 1px solid #ffffff18;
-        font-size: 13px;
-        font-weight: 700;
-        letter-spacing: 1px;
-        text-transform: uppercase;
-        color: var(--muted);
-    }
-    .SoulLensLine { font-size: 14px; color: var(--ink); }
-    .SoulLensTargetLine { color: var(--green); }
-    .SoulLensFine { font-size: 11px; color: var(--muted); opacity: 0.45; }
-    .SoulLensDetailText { font-size: 12px; line-height: 17px; color: var(--muted); }
-    .SoulLensIxText { font-size: 11px; line-height: 15px; color: var(--muted); margin-top: 2px; }
-    .SoulLensIxTarget { color: #fff3d6; font-weight: 700; }
-    .SoulLensIxStat { color: var(--muted); }
-    .SoulLensIxRef { color: var(--muted); opacity: 0.45; font-size: 10px; }
-    .SoulLensStatName { color: var(--muted); }
-    .SoulLensStatValue { color: #fff3d6; font-weight: 700; }
-    .SoulLensStatNote { color: var(--muted); opacity: 0.45; font-size: 10px; }
-    .SoulLensMatchRow { display: flex; align-items: center; margin-top: 4px; }
-    .SoulLensMatchSide { width: 96px; font-size: 12px; font-weight: 700; }
-    .SoulLensUp { color: var(--green); }
-    .SoulLensDown { color: var(--red); }
-    .SoulLensMatchTier { display: flex; }
-    .SoulLensMatchHero {
-        width: 46px;
-        height: 58px;
-        margin-right: 8px;
+    .overlay-inner { width: 450px; max-width: 100%; }
+    .section-sub { margin-top: 10px; }
+    .line { font-size: 15px; line-height: 20px; color: var(--muted); }
+    .line.target { color: var(--green); }
+    .fine { font-size: 12px; line-height: 16px; color: var(--muted); opacity: 0.55; margin: 0 0 2px; }
+    .detail-text, .ix-text { font-size: 14px; line-height: 20px; color: var(--muted); margin: 2px 0 0; }
+    .ix-target { color: #fff3d6; font-weight: 700; }
+    .ix-ref { opacity: 0.45; font-size: 12px; }
+    .up { color: var(--green); }
+    .down { color: #ff6a6a; }
+    .match-row { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
+    .match-side { width: 96px; font-size: 13px; font-weight: 700; }
+    .hero-cell {
+        width: 54px;
+        height: 64px;
         background: #00000060;
         display: flex;
         flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 2px;
+        font-size: 11px;
     }
-    .SoulLensMatchIcon { width: 46px; height: 46px; background-size: 100% 100%; }
-    .SoulLensMatchArrow { text-align: center; font-size: 11px; font-weight: 700; line-height: 12px; }
-
+    .hero-cell .arrow { font-size: 12px; font-weight: 700; }
     .note {
         max-width: 1180px;
         margin: 34px auto 0;
@@ -232,324 +161,135 @@
 </head>
 <body>
 <header>
-    <div class="eyebrow">Soul Lens · passive-section witness</div>
-    <h1>The shop hover card, with Soul Lens as a passive block</h1>
+    <div class="eyebrow">Soul Lens · secondary overlay layout witness</div>
+    <h1>The short stock item card, beside the separate native Soul Lens overlay</h1>
     <p class="lead">
-        This page runs the shipped script, <code>panorama/scripts/soul_lens.js</code>, over a DOM
-        stand-in for the game's panel API and the baked catalogue in <code>data/items.json</code>.
-        Slowing Hex shows the same native passive the screenshot did, and the raw
-        <code>wpa / buy / shop / sl</code> lines are gone: the numbers are tiles in the mod's own
-        header-and-stat-box section. Under the tiles the card adds the item's measured imbue target,
-        the two hero tiers with up to three arrows, and the expanded per-stat block. Glass Cannon
-        shows the weapon tile set; the unknown item shows the section collapsing rather than drawing
-        an empty one. The matchup reads are the live <code>item-stats</code> lift for this hero
-        against each enemy, and the target block names the live item asset, not a third-party bake.
-        The fifth card is the hidden-interactions block: Magic Carpet on Sinclair lists its own
-        incoming scaling (including Sprint Speed and Move Speed -> Bonus Fly Speed, attributed to
-        the transcript and live vdata) and the signature abilities its Spirit Power and Duration feed,
-        plus Sinclair's hero-level Spirit Power -> Move Speed scaling, each with its evidence tag.
+        Static layout witness. The left card is the stock short tooltip (its own header,
+        stats and top Passive box); Soul Lens is no longer inserted into it. The right
+        panel is the separate secondary tooltip that the game's own
+        <code>CitadelTooltipManager</code> draws through
+        <code>UIShowCustomLayoutTooltip</code> in its native <code>TooltipBase</code>
+        <code>#Contents</code> shell (<code>#181716</code> ground, 8px radius, arrow).
+        Its header, body, stat tiles and lower sections use the live build 6913
+        <code>citadel_tooltip_mod_details.vcss</code> classes under
+        <code>#AbilityType_Passive</code>: <code>CooldownHeader</code>,
+        <code>ActivePassiveLabel</code>, <code>AppliedAttributesContainer</code>,
+        <code>ModInfoLabel</code>, <code>StatsAppliedBackground</code>,
+        <code>ImportantStatBox</code>, <code>ImportantStatContent</code>,
+        <code>ImportantStatType</code> and <code>ImportantStatLabel</code>.
     </p>
 </header>
 
-<div class="grid">
+<div class="stage">
     <div class="frame">
-        <h2>spirit item · the screenshot's shape</h2>
-        <div class="ModHoverContents">
-            <span class="HeroContext HeroFavoritesHeaderLabel">Haze's Recommended Mods</span>
-            <div class="ShopContext" id="ShopModsRecommended">
-                <div class="mod_view"><span class="modName">Slowing Hex</span></div>
-                <div class="mod_view"><span class="modName">Glass Cannon</span></div>
-                <div class="mod_view"><span class="modName">Extra Spirit</span></div>
+        <h2>Stock card · main tooltip stays short</h2>
+        <div class="stock">
+            <div class="name">Glass Cannon</div>
+            <div class="cost">6,400</div>
+            <div class="statline"><span><b>+85%</b> Weapon Damage</span><span><b>−13%</b> Max Health</span></div>
+            <div class="native-passive">
+                <div class="native-head"><span>Passive</span></div>
+                <div class="native-body">
+                    <p>Each kill grants <b>+7% Fire Rate</b> and <b>+2 Bonus Ammo</b> for 2s; stacks up to 8 times. Bullets slow by <b>30%</b> for 3s.</p>
+                </div>
             </div>
-            <div class="mod_view" id="ModView">
-                <div class="mod_name_area"><span class="modName">Slowing Hex</span></div>
-                <div id="ItemCostContainer"><span id="ItemCost">4250</span></div>
-                <div class="NativePassive">
-                    <div class="NativeHeader"><span>Passive</span></div>
-                    <div class="NativeBody">
-                        <p>Your bullets apply a debuff that reduces the <b>Spirit Resist</b> of the target and grants you and your allies <b>Spirit Lifesteal</b> against them.</p>
-                        <div class="NativeStats">
-                            <div class="NativeStat"><span class="NativeValue">−8%</span><span class="NativeLabel">Spirit Resist</span></div>
-                            <div class="NativeStat"><span class="NativeValue">+10%</span><span class="NativeLabel">Spirit Lifesteal</span></div>
+        </div>
+        <p class="caption">Only the stock card's own content. The mod adds one marked host include and no visible block; the host script shows/hides the secondary overlay through the game's own tooltip events.</p>
+    </div>
+
+    <div class="frame">
+        <h2>Secondary overlay · Haze / Glass Cannon</h2>
+        <div class="tooltip-shell">
+            <div class="overlay-inner">
+                <div class="native-head"><span>Soul Lens</span></div>
+                <div class="native-body">
+                    <p style="font-size:16px;line-height:21px;">Across <b>211,255</b> recorded matches, this item adds <b>+8.81% WPA</b> for Haze at <b>727 souls per +1%</b>, bought at <b>30:51</b>.</p>
+                    <div class="tile-row">
+                        <div class="tile three"><span class="value">+85%</span><span class="type">Weapon Power</span><span class="note">75 souls / +1%</span></div>
+                        <div class="tile three"><span class="value gain">+8.81%</span><span class="type">WPA</span><span class="note">727 souls / +1% · dl-api</span></div>
+                        <div class="tile three"><span class="value">+85.0%</span><span class="type">Standing DPS</span><span class="note">75 souls / +1%</span></div>
+                        <div class="tile three"><span class="value">30:51</span><span class="type">Average Buy</span><span class="note">measured for Haze</span></div>
+                        <div class="tile three"><span class="value">#3/9</span><span class="type">Shop List</span><span class="note">this shop</span></div>
+                        <div class="tile three"><span class="value">#69/168</span><span class="type">Statlocker</span><span class="note">1.27% picked · statlocker</span></div>
+                    </div>
+                </div>
+                <div class="section-sub">
+                    <div class="native-head"><span>Matchups</span></div>
+                    <div class="native-body">
+                        <div class="match-row"><span class="match-side up">Good against</span>
+                            <div class="hero-cell"><span>Shiv</span><span class="arrow up">↑↑↑</span></div>
+                            <div class="hero-cell"><span>Mirage</span><span class="arrow up">↑↑</span></div>
+                            <div class="hero-cell"><span>Sinclair</span><span class="arrow up">↑</span></div>
                         </div>
-                        <div class="NativeDuration"><b>8s</b> Debuff Duration</div>
-                    </div>
-                </div>
-            </div>
-            <div id="SoulLens" class="SoulLens">
-                <div class="SoulLensHeader"><span id="SoulLensHead" class="ActivePassiveLabel">Soul Lens</span></div>
-                <div class="SoulLensBody">
-                    <div id="SoulLensSummary" class="SoulLensSummary ModInfoLabel" data-html="true"></div>
-                    <div id="SoulLensGrid" class="SoulLensGrid">
-                        <div id="SoulLensWpTile" class="SoulLensTile"><div class="ImportantStatContent"><span id="SoulLensWp" class="SoulLensTileValue"></span><span class="SoulLensTileLabel">Weapon Power</span><span id="SoulLensWpNote" class="SoulLensTileNote"></span></div></div>
-                        <div id="SoulLensWpaTile" class="SoulLensTile"><div class="ImportantStatContent"><span id="SoulLensWpa" class="SoulLensTileValue"></span><span class="SoulLensTileLabel">WPA</span><span id="SoulLensWpaNote" class="SoulLensTileNote"></span></div></div>
-                        <div id="SoulLensDpsTile" class="SoulLensTile"><div class="ImportantStatContent"><span id="SoulLensDps" class="SoulLensTileValue"></span><span class="SoulLensTileLabel">Standing DPS</span><span id="SoulLensDpsNote" class="SoulLensTileNote"></span></div></div>
-                        <div id="SoulLensBuyTile" class="SoulLensTile"><div class="ImportantStatContent"><span id="SoulLensBuy" class="SoulLensTileValue"></span><span class="SoulLensTileLabel">Average Buy</span><span id="SoulLensBuyNote" class="SoulLensTileNote"></span></div></div>
-                        <div id="SoulLensShopTile" class="SoulLensTile"><div class="ImportantStatContent"><span id="SoulLensShop" class="SoulLensTileValue"></span><span class="SoulLensTileLabel">Shop List</span><span id="SoulLensShopNote" class="SoulLensTileNote"></span></div></div>
-                        <div id="SoulLensSlTile" class="SoulLensTile"><div class="ImportantStatContent"><span id="SoulLensSl" class="SoulLensTileValue"></span><span class="SoulLensTileLabel">Statlocker</span><span id="SoulLensSlNote" class="SoulLensTileNote"></span></div></div>
+                        <div class="match-row"><span class="match-side down">Bad against</span>
+                            <div class="hero-cell"><span>Graves</span><span class="arrow down">↓↓↓</span></div>
+                            <div class="hero-cell"><span>Victor</span><span class="arrow down">↓↓</span></div>
+                            <div class="hero-cell"><span>Paige</span><span class="arrow down">↓</span></div>
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
+        <p class="caption">The overlay repeats the native Passive box shape for every lower section, instead of raw in-card lines. Sample values are the baked build 6913 catalogue; the live shop tile is read at hover time.</p>
     </div>
 
     <div class="frame">
-        <h2>weapon item · all six tiles</h2>
-        <div class="ModHoverContents">
-            <span class="HeroContext HeroFavoritesHeaderLabel">Haze's Recommended Mods</span>
-            <div class="ShopContext" id="ShopModsRecommended">
-                <div class="mod_view"><span class="modName">Glass Cannon</span></div>
-                <div class="mod_view"><span class="modName">Burst Fire</span></div>
-                <div class="mod_view"><span class="modName">Extra Spirit</span></div>
-            </div>
-            <div class="mod_view" id="ModView">
-                <div class="mod_name_area"><span class="modName">Glass Cannon</span></div>
-                <div id="ItemCostContainer"><span id="ItemCost">6400</span></div>
-            </div>
-            <div id="SoulLens" class="SoulLens">
-                <div class="SoulLensHeader"><span id="SoulLensHead" class="ActivePassiveLabel">Soul Lens</span></div>
-                <div class="SoulLensBody">
-                    <div id="SoulLensSummary" class="SoulLensSummary ModInfoLabel" data-html="true"></div>
-                    <div id="SoulLensGrid" class="SoulLensGrid">
-                        <div id="SoulLensWpTile" class="SoulLensTile"><div class="ImportantStatContent"><span id="SoulLensWp" class="SoulLensTileValue"></span><span class="SoulLensTileLabel">Weapon Power</span><span id="SoulLensWpNote" class="SoulLensTileNote"></span></div></div>
-                        <div id="SoulLensWpaTile" class="SoulLensTile"><div class="ImportantStatContent"><span id="SoulLensWpa" class="SoulLensTileValue"></span><span class="SoulLensTileLabel">WPA</span><span id="SoulLensWpaNote" class="SoulLensTileNote"></span></div></div>
-                        <div id="SoulLensDpsTile" class="SoulLensTile"><div class="ImportantStatContent"><span id="SoulLensDps" class="SoulLensTileValue"></span><span class="SoulLensTileLabel">Standing DPS</span><span id="SoulLensDpsNote" class="SoulLensTileNote"></span></div></div>
-                        <div id="SoulLensBuyTile" class="SoulLensTile"><div class="ImportantStatContent"><span id="SoulLensBuy" class="SoulLensTileValue"></span><span class="SoulLensTileLabel">Average Buy</span><span id="SoulLensBuyNote" class="SoulLensTileNote"></span></div></div>
-                        <div id="SoulLensShopTile" class="SoulLensTile"><div class="ImportantStatContent"><span id="SoulLensShop" class="SoulLensTileValue"></span><span class="SoulLensTileLabel">Shop List</span><span id="SoulLensShopNote" class="SoulLensTileNote"></span></div></div>
-                        <div id="SoulLensSlTile" class="SoulLensTile"><div class="ImportantStatContent"><span id="SoulLensSl" class="SoulLensTileValue"></span><span class="SoulLensTileLabel">Statlocker</span><span id="SoulLensSlNote" class="SoulLensTileNote"></span></div></div>
+        <h2>Secondary overlay · Magic Carpet / Sinclair</h2>
+        <div class="tooltip-shell">
+            <div class="overlay-inner">
+                <div class="native-head"><span>Soul Lens</span></div>
+                <div class="native-body">
+                    <p style="font-size:16px;line-height:21px;">Across <b>81,306</b> recorded matches, this item adds <b>+8.57% WPA</b> for Sinclair at <b>747 souls per +1%</b>, bought at <b>29:38</b>.</p>
+                    <div class="tile-row">
+                        <div class="tile two"><span class="value">no 6913</span><span class="type">Weapon Power</span><span class="note">no terms baked for build 6913</span></div>
+                        <div class="tile two"><span class="value gain">+8.57%</span><span class="type">WPA</span><span class="note">747 souls / +1% · dl-api</span></div>
+                        <div class="tile three"><span class="value">29:38</span><span class="type">Average Buy</span><span class="note">measured for Sinclair</span></div>
+                        <div class="tile three"><span class="value">not listed</span><span class="type">Shop List</span><span class="note">this shop</span></div>
+                        <div class="tile three"><span class="value">#52/170</span><span class="type">Statlocker</span><span class="note">6.81% picked · statlocker</span></div>
+                    </div>
+                </div>
+                <div class="section-sub">
+                    <div class="native-head"><span>Hidden Interactions</span></div>
+                    <div class="native-body">
+                        <p class="fine">Every row names source stat, changed target, direction and evidence; transcript edges carry no invented scale.</p>
+                        <p class="ix-text">
+                            <span class="ix-target">Magic Carpet</span> · Item Cooldown Reduction → Cooldown <span class="down">↓ 32</span> · <span class="ix-ref">[abilities.vdata]</span><br>
+                            <span class="ix-target">Magic Carpet</span> · Ability Duration → Duration <span class="up">↑ 12</span> · <span class="ix-ref">[abilities.vdata]</span><br>
+                            <span class="ix-target">Magic Carpet</span> · Sprint Speed → Bonus Fly Speed <span class="up">↑</span> · <span class="ix-ref">[transcript + abilities.vdata]</span><br>
+                            <span class="ix-target">Magic Carpet</span> · Move Speed → Bonus Fly Speed <span class="up">↑</span> · <span class="ix-ref">[transcript + abilities.vdata]</span><br>
+                            <span class="ix-target">Vexing Bolt</span> · Spirit Power → Max Damage <span class="up">↑ 120</span> · <span class="ix-ref">[abilities.vdata]</span><br>
+                            <span class="ix-target">Spectral Assistant</span> · Spirit Power → Damage <span class="up">↑ 15</span> · <span class="ix-ref">[abilities.vdata]</span><br>
+                            <span class="ix-target">Rabbit Hex</span> · Spirit Power → Damage Amp <span class="up">↑ 15</span> · <span class="ix-ref">[abilities.vdata]</span><br>
+                            <span class="ix-target">Audience Participation</span> · Spirit Power → Cooldown <span class="down">↓ 85</span> · <span class="ix-ref">[abilities.vdata]</span><br>
+                            <span class="ix-target">Sinclair</span> · Spirit Power → Move Speed <span class="up">↑ 0.0138</span> · <span class="ix-ref">[heroes.vdata]</span>
+                        </p>
+                    </div>
+                </div>
+                <div class="section-sub">
+                    <div class="native-head"><span>Effective Stats</span></div>
+                    <div class="native-body">
+                        <p class="fine">base + this item · then every item stat</p>
+                        <p class="detail-text">Spirit Power <b>+14</b> · Ability Duration <b>+15%</b> · Air Control <b>+25%</b> · Bonus Health <b>+125</b> · Cooldown <b>32s</b>.</p>
                     </div>
                 </div>
             </div>
         </div>
-    </div>
-
-    <div class="frame">
-        <h2>item the bake does not know</h2>
-        <div class="ModHoverContents">
-            <div class="mod_view" id="ModView">
-                <div class="mod_name_area"><span class="modName">A Later Patch Item</span></div>
-                <div id="ItemCostContainer"><span id="ItemCost">3200</span></div>
-            </div>
-            <div id="SoulLens" class="SoulLens">
-                <div class="SoulLensHeader"><span id="SoulLensHead" class="ActivePassiveLabel">Soul Lens</span></div>
-                <div class="SoulLensBody">
-                    <div id="SoulLensSummary" class="SoulLensSummary ModInfoLabel" data-html="true"></div>
-                    <div id="SoulLensGrid" class="SoulLensGrid">
-                        <div id="SoulLensWpTile" class="SoulLensTile"><div class="ImportantStatContent"><span id="SoulLensWp" class="SoulLensTileValue"></span><span class="SoulLensTileLabel">Weapon Power</span><span id="SoulLensWpNote" class="SoulLensTileNote"></span></div></div>
-                        <div id="SoulLensWpaTile" class="SoulLensTile"><div class="ImportantStatContent"><span id="SoulLensWpa" class="SoulLensTileValue"></span><span class="SoulLensTileLabel">WPA</span><span id="SoulLensWpaNote" class="SoulLensTileNote"></span></div></div>
-                        <div id="SoulLensDpsTile" class="SoulLensTile"><div class="ImportantStatContent"><span id="SoulLensDps" class="SoulLensTileValue"></span><span class="SoulLensTileLabel">Standing DPS</span><span id="SoulLensDpsNote" class="SoulLensTileNote"></span></div></div>
-                        <div id="SoulLensBuyTile" class="SoulLensTile"><div class="ImportantStatContent"><span id="SoulLensBuy" class="SoulLensTileValue"></span><span class="SoulLensTileLabel">Average Buy</span><span id="SoulLensBuyNote" class="SoulLensTileNote"></span></div></div>
-                        <div id="SoulLensShopTile" class="SoulLensTile"><div class="ImportantStatContent"><span id="SoulLensShop" class="SoulLensTileValue"></span><span class="SoulLensTileLabel">Shop List</span><span id="SoulLensShopNote" class="SoulLensTileNote"></span></div></div>
-                        <div id="SoulLensSlTile" class="SoulLensTile"><div class="ImportantStatContent"><span id="SoulLensSl" class="SoulLensTileValue"></span><span class="SoulLensTileLabel">Statlocker</span><span id="SoulLensSlNote" class="SoulLensTileNote"></span></div></div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <div class="frame">
-        <h2>hidden interactions · Magic Carpet as Sinclair</h2>
-        <div class="ModHoverContents">
-            <span class="HeroContext HeroFavoritesHeaderLabel">Sinclair's Recommended Mods</span>
-            <div class="ShopContext" id="ShopModsRecommended">
-                <div class="mod_view"><span class="modName">Magic Carpet</span></div>
-                <div class="mod_view"><span class="modName">Duration Extender</span></div>
-                <div class="mod_view"><span class="modName">Trophy Collector</span></div>
-            </div>
-            <div class="mod_view" id="ModView">
-                <div class="mod_name_area"><span class="modName">Magic Carpet</span></div>
-                <div id="ItemCostContainer"><span id="ItemCost">6200</span></div>
-            </div>
-            <div id="SoulLens" class="SoulLens">
-                <div class="SoulLensHeader"><span id="SoulLensHead" class="ActivePassiveLabel">Soul Lens</span></div>
-                <div class="SoulLensBody">
-                    <div id="SoulLensSummary" class="SoulLensSummary ModInfoLabel" data-html="true"></div>
-                    <div id="SoulLensGrid" class="SoulLensGrid">
-                        <div id="SoulLensWpTile" class="SoulLensTile"><div class="ImportantStatContent"><span id="SoulLensWp" class="SoulLensTileValue"></span><span class="SoulLensTileLabel">Weapon Power</span><span id="SoulLensWpNote" class="SoulLensTileNote"></span></div></div>
-                        <div id="SoulLensWpaTile" class="SoulLensTile"><div class="ImportantStatContent"><span id="SoulLensWpa" class="SoulLensTileValue"></span><span class="SoulLensTileLabel">WPA</span><span id="SoulLensWpaNote" class="SoulLensTileNote"></span></div></div>
-                        <div id="SoulLensDpsTile" class="SoulLensTile"><div class="ImportantStatContent"><span id="SoulLensDps" class="SoulLensTileValue"></span><span class="SoulLensTileLabel">Standing DPS</span><span id="SoulLensDpsNote" class="SoulLensTileNote"></span></div></div>
-                        <div id="SoulLensBuyTile" class="SoulLensTile"><div class="ImportantStatContent"><span id="SoulLensBuy" class="SoulLensTileValue"></span><span class="SoulLensTileLabel">Average Buy</span><span id="SoulLensBuyNote" class="SoulLensTileNote"></span></div></div>
-                        <div id="SoulLensShopTile" class="SoulLensTile"><div class="ImportantStatContent"><span id="SoulLensShop" class="SoulLensTileValue"></span><span class="SoulLensTileLabel">Shop List</span><span id="SoulLensShopNote" class="SoulLensTileNote"></span></div></div>
-                        <div id="SoulLensSlTile" class="SoulLensTile"><div class="ImportantStatContent"><span id="SoulLensSl" class="SoulLensTileValue"></span><span class="SoulLensTileLabel">Statlocker</span><span id="SoulLensSlNote" class="SoulLensTileNote"></span></div></div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <div class="frame">
-        <h2>imbue target · matchups · expanded stats</h2>
-        <div class="ModHoverContents">
-            <span class="HeroContext HeroFavoritesHeaderLabel">Haze's Recommended Mods</span>
-            <div class="ShopContext" id="ShopModsRecommended">
-                <div class="mod_view"><span class="modName">Surge of Power</span></div>
-                <div class="mod_view"><span class="modName">Echo Shard</span></div>
-                <div class="mod_view"><span class="modName">Extra Spirit</span></div>
-            </div>
-            <div class="mod_view" id="ModView">
-                <div class="mod_name_area"><span class="modName">Surge of Power</span></div>
-                <div id="ItemCostContainer"><span id="ItemCost">3200</span></div>
-            </div>
-            <div id="SoulLens" class="SoulLens">
-                <div class="SoulLensHeader"><span id="SoulLensHead" class="ActivePassiveLabel">Soul Lens</span></div>
-                <div class="SoulLensBody">
-                    <div id="SoulLensSummary" class="SoulLensSummary ModInfoLabel" data-html="true"></div>
-                    <div id="SoulLensGrid" class="SoulLensGrid">
-                        <div id="SoulLensWpTile" class="SoulLensTile"><div class="ImportantStatContent"><span id="SoulLensWp" class="SoulLensTileValue"></span><span class="SoulLensTileLabel">Weapon Power</span><span id="SoulLensWpNote" class="SoulLensTileNote"></span></div></div>
-                        <div id="SoulLensWpaTile" class="SoulLensTile"><div class="ImportantStatContent"><span id="SoulLensWpa" class="SoulLensTileValue"></span><span class="SoulLensTileLabel">WPA</span><span id="SoulLensWpaNote" class="SoulLensTileNote"></span></div></div>
-                        <div id="SoulLensDpsTile" class="SoulLensTile"><div class="ImportantStatContent"><span id="SoulLensDps" class="SoulLensTileValue"></span><span class="SoulLensTileLabel">Standing DPS</span><span id="SoulLensDpsNote" class="SoulLensTileNote"></span></div></div>
-                        <div id="SoulLensBuyTile" class="SoulLensTile"><div class="ImportantStatContent"><span id="SoulLensBuy" class="SoulLensTileValue"></span><span class="SoulLensTileLabel">Average Buy</span><span id="SoulLensBuyNote" class="SoulLensTileNote"></span></div></div>
-                        <div id="SoulLensShopTile" class="SoulLensTile"><div class="ImportantStatContent"><span id="SoulLensShop" class="SoulLensTileValue"></span><span class="SoulLensTileLabel">Shop List</span><span id="SoulLensShopNote" class="SoulLensTileNote"></span></div></div>
-                        <div id="SoulLensSlTile" class="SoulLensTile"><div class="ImportantStatContent"><span id="SoulLensSl" class="SoulLensTileValue"></span><span class="SoulLensTileLabel">Statlocker</span><span id="SoulLensSlNote" class="SoulLensTileNote"></span></div></div>
-                    </div>
-                </div>
-            </div>
-        </div>
+        <p class="caption">Magic Carpet's two transcript-backed edges keep only the direction; every pure data row carries its live value and vdata reference. Weapon terms withhold for an unstamped terms build as designed.</p>
     </div>
 </div>
 
 <div class="note">
     <p>
-        The browser witness runs the same IIFE the VPK packs. A panel shim answers
-        <code>FindChildTraverse</code>, <code>SetHasClass</code> and the parent walk, so a call the
-        game would refuse throws here instead of being hidden. The native passive block above the
-        section is static: it is the card's own design, shown for comparison, and it is not part of
-        the mod.
+        This static witness mirrors the live layout markup and baked values; it does not run the
+        Panorama script. The executable checks are <code>node tools/tests/test_soul_lens.js</code>
+        (dual host/overlay fake Panorama tree, native class and show/hide assertions),
+        <code>python tools/check_live.py</code> (stock details layout is live build 6913 plus the
+        marked host additions, digest <code>c8d20e5e74d6233313f37e9f764ddc4c</code>), the CSDK
+        compile of both layouts and all scripts (7 compiled, 0 failed), and
+        <code>python tools/verify_vpk.py</code> (12 files mounted). In-game hover was not viewed
+        in this pass; the installed VPK is ready for the owner's next launch.
     </p>
-    <div class="state" id="state">loading data…</div>
+    <div class="state">build 6913 · stock layout digest c8d20e5e74d6233313f37e9f764ddc4c · overlay layout panorama/layout/tooltips/soul_lens_overlay.xml · VPK 7,090,157 bytes · sha256 22862bf0081858bba5d23167fa18d8830eee4f1a110cb2dd6badf94342c5514c</div>
 </div>
-
-<script>
-// A DOM stand-in for the Panorama methods soul_lens.js calls. If the script grows a
-// call this shim does not answer, the page throws and the witness fails loudly
-// rather than drawing a number the game would not.
-(function () {
-    function wrap(el) {
-        return {
-            id: el.id || "",
-            className: el.className || "",
-            get text() { return el.textContent || ""; },
-            // The summary is a game Label with html="true"; in the browser it is a
-            // span marked the same way, so its highlight spans render instead of
-            // being printed as source.
-            set text(value) {
-                const shown = String(value == null ? "" : value);
-                if (el.hasAttribute("data-html")) el.innerHTML = shown;
-                else el.textContent = shown;
-            },
-            FindChildTraverse(id) {
-                const found = el.querySelector('#' + CSS.escape(id));
-                return found ? wrap(found) : null;
-            },
-            FindChildrenWithClassTraverse(name) {
-                return Array.from(el.querySelectorAll('.' + CSS.escape(name))).map(wrap);
-            },
-            GetChildCount() { return el.children.length; },
-            GetChild(index) { return el.children[index] ? wrap(el.children[index]) : null; },
-            // A game tooltip is its own tree, so the walk stops at the card: the
-            // page has three cards in one document, and one card's header must not
-            // become another's hero.
-            GetParent() {
-                if (el.classList.contains("ModHoverContents")) return null;
-                return el.parentElement ? wrap(el.parentElement) : null;
-            },
-            GetAttributeString(key) { return key === "class" ? (el.className || "") : ""; },
-            AddClass(name) { el.classList.add(name); },
-            RemoveClass(name) { el.classList.remove(name); },
-            HasClass(name) { return el.classList.contains(name); },
-            SetHasClass(name, on) { el.classList.toggle(name, !!on); },
-            SetImage(path) { el.style.backgroundImage = 'url("' + String(path) + '")'; },
-            SetAttributeString(key, value) { if (key === "hint") el.title = String(value); },
-        };
-    }
-
-    let current = null;
-    window.$ = {
-        Msg() {},
-        GetContextPanel() { return current; },
-        // The script schedules its first tick, so the card whose script scheduled a
-        // callback must be the one that is mounted while it runs. Capturing the
-        // root here keeps three cards on one page from all reading the last one.
-        // Ticks are slowed to 100 ms: the shipped loop is unbounded by design.
-        Schedule(delay, fn) {
-            const root = current;
-            setTimeout(() => {
-                const previous = current;
-                current = root;
-                try { fn(); } finally { current = previous; }
-            }, Math.max(10, Math.min(delay * 1000, 100)));
-        },
-        CreatePanel() { return null; },
-    };
-
-    async function runFor(card) {
-        current = wrap(card);
-        const source = await (await fetch("../panorama/scripts/soul_lens.js")).text();
-        const tag = document.createElement("script");
-        tag.textContent = source;
-        document.body.appendChild(tag);
-    }
-
-    window.soulLensWitness = async function () {
-        if (!window.SoulLensData) {
-            document.getElementById("state").textContent = "refused: soul_lens_data.js did not load";
-            return;
-        }
-        const cards = Array.from(document.querySelectorAll(".ModHoverContents"));
-        for (const card of cards) await runFor(card);
-        const doc = window.SoulLensData;
-        const ranks = doc.sources["statlocker-ranks"] || {};
-        const ix = doc.interactions || {};
-        document.getElementById("state").textContent =
-            "data " + doc.schema + " · build " + doc.build + " " + (doc.build_date || "") +
-            " · items " + Object.keys(doc.items).length +
-            " · statlocker ranks " + (ranks.state || "?") +
-            " · interactions " + (ix.build || "none") + "/" + Object.keys(ix.items || {}).length +
-            " · section " + (window.SoulLensLiveBuild || "unstamped");
-    };
-})();
-</script>
-<template id="soul-lens-extra">
-    <div id="SoulLensImbue" class="SoulLensSectionLabel">Imbue target</div>
-    <div id="SoulLensImbueName" class="SoulLensLine"></div>
-    <div id="SoulLensImbueTarget" class="SoulLensLine SoulLensTargetLine"></div>
-    <div id="SoulLensImbueNote" class="SoulLensFine"></div>
-    <div id="SoulLensMatch" class="SoulLensSectionLabel">Matchups</div>
-    <div id="SoulLensMatchNote" class="SoulLensFine"></div>
-    <div id="SoulLensGoodRow" class="SoulLensMatchRow"><span class="SoulLensMatchSide SoulLensUp">Good against</span>
-            <div class="SoulLensMatchTier">
-                <div id="SoulLensGood1" class="SoulLensMatchHero"><div id="SoulLensGood1Icon" class="SoulLensMatchIcon"></div><span id="SoulLensGood1Arrow" class="SoulLensMatchArrow"></span></div>
-                <div id="SoulLensGood2" class="SoulLensMatchHero"><div id="SoulLensGood2Icon" class="SoulLensMatchIcon"></div><span id="SoulLensGood2Arrow" class="SoulLensMatchArrow"></span></div>
-                <div id="SoulLensGood3" class="SoulLensMatchHero"><div id="SoulLensGood3Icon" class="SoulLensMatchIcon"></div><span id="SoulLensGood3Arrow" class="SoulLensMatchArrow"></span></div>
-            </div>
-        </div>
-        <div id="SoulLensBadRow" class="SoulLensMatchRow"><span class="SoulLensMatchSide SoulLensDown">Bad against</span>
-            <div class="SoulLensMatchTier">
-                <div id="SoulLensBad1" class="SoulLensMatchHero"><div id="SoulLensBad1Icon" class="SoulLensMatchIcon"></div><span id="SoulLensBad1Arrow" class="SoulLensMatchArrow"></span></div>
-                <div id="SoulLensBad2" class="SoulLensMatchHero"><div id="SoulLensBad2Icon" class="SoulLensMatchIcon"></div><span id="SoulLensBad2Arrow" class="SoulLensMatchArrow"></span></div>
-                <div id="SoulLensBad3" class="SoulLensMatchHero"><div id="SoulLensBad3Icon" class="SoulLensMatchIcon"></div><span id="SoulLensBad3Arrow" class="SoulLensMatchArrow"></span></div>
-            </div>
-        </div>
-    </div>
-    <div id="SoulLensDetail" class="SoulLensSectionLabel">Effective stats</div>
-    <div class="SoulLensFine">base + this item · then every item stat</div>
-    <div id="SoulLensDetailText" class="SoulLensDetailText" data-html="true"></div>
-    <div id="SoulLensIx" class="SoulLensSectionLabel">Hidden interactions</div>
-    <div id="SoulLensIxNote" class="SoulLensFine"></div>
-    <div id="SoulLensIxText" class="SoulLensIxText" data-html="true"></div>
-</template>
-<script>
-// The details blocks are appended to every card's section before the shipped script
-// runs, so all three cards exercise the same render path the game uses.
-(function () {
-    const template = document.getElementById("soul-lens-extra");
-    for (const body of document.querySelectorAll(".SoulLensBody")) {
-        body.appendChild(template.content.cloneNode(true));
-    }
-})();
-</script>
-<script src="../panorama/scripts/soul_lens_build.js"></script>
-<script src="../panorama/scripts/soul_lens_data.js"></script>
-<script>window.soulLensWitness();</script>
 </body>
 </html>

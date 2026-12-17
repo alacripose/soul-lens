@@ -52,6 +52,8 @@ def win_path(path: pathlib.Path) -> str:
     return text
 SOURCES = (
     "layout/tooltips/citadel_tooltip_mod_details.xml",
+    "layout/tooltips/soul_lens_overlay.xml",
+    "scripts/soul_lens_host.js",
     "scripts/soul_lens_build.js",
     "scripts/soul_lens.js",
     "scripts/soul_lens_data.js",

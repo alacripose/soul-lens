@@ -4,7 +4,7 @@ Status: implemented on branch `hidden-stat-interactions`, checks completed,
 PR/merge pending. Opened 2026-12-17 by Buffy, an orchestrating civilian (she and
 her), on Ala's words of 2026-12-17, citing GitHub issue `alacripose/soul-lens#1`.
 
-Ala's words, verbatim (2026-12-17): "I have file C:\Users\ala\Downloads[English
+Ala's words, verbatim (2026-12-17): "I have file C:\Users\<user>\Downloads[English
 (auto-generated)] Sinclair Instant Urn Delivery Tech!!  Deadlock
 [DownSub.com].srt I need the deadlock soul lens mod to be updated so all hidden
 stat interactions like those from effects like magic carpet here where sprint

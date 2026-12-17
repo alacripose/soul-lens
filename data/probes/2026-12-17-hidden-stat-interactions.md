@@ -1,113 +1,138 @@
-# Hidden stat interactions probe (2026-12-17)
+# Hidden stat interactions probe (2026-12-17, extended by T-BUFFY-0012)
 
-Ticket: `T-BUFFY-0011` (repo copy `tickets/T-BUFFY-0011.md`) and GitHub issue
-`alacripose/soul-lens#1`. Branch: `hidden-stat-interactions`, never `main`.
+Earlier pass: ticket `T-BUFFY-0011` (repo copy `tickets/T-BUFFY-0011.md`) and
+GitHub issue `alacripose/soul-lens#1`, branch `hidden-stat-interactions`.
+Current extension: ticket `T-BUFFY-0012`, issue `alacripose/soul-lens#3`, branch
+`soul-lens-overlay-release`, never `main`; the section now renders in the
+separate native secondary tooltip overlay (`data/probes/2026-12-17-secondary-overlay.md`).
 
 ## Question
 
-Can the Soul Lens card reveal every hidden stat interaction that live game data
-supports, naming source stat, target ability or upgrade, direction and evidence,
-without inventing numbers or guessing an enum bridge?
+Can the Soul Lens overlay reveal the hidden stat interactions that live game
+data and public web evidence support, naming source stat, target ability/item,
+changed property, direction and evidence, without inventing numbers or guessing
+an enum bridge?
 
-## Sources read through the door
+## Sources read
 
-- Transcript `C:/Users/ala/Downloads/[English (auto-generated)] Sinclair Instant
-  Urn Delivery Tech!!  Deadlock [DownSub.com].srt`, SHA-256
-  `bb94a3c5146ceb103321b7c89e989e08ef190e7a6288a06a7cf33299ce07e51d`, span
-  `00:01:48,720-00:02:02,759`. It is auto-captions and a lead, not proof.
 - Live build 6913 `scripts/abilities.vdata`, SHA-256
   `db66b1dd5b11b1a008c2123ade1281c5399348081b45595de82f9e86b8a165dd`.
 - Live build 6913 `scripts/heroes.vdata`, SHA-256
   `f3fb8c6c42bb14555e22f9bf268eb863324e2b825246c4c4213e6abb43865b90`.
-- 891 English localization labels (extracted labels), 173-item catalogue and
+- English localization labels extracted through the door, 173-item catalogue, and
   item grants from explicit positive properties plus `m_eProvidedPropertyType`.
+- Transcript `C:/Users/ala/Downloads/[English (auto-generated)] Sinclair Instant
+  Urn Delivery Tech!!  Deadlock [DownSub.com].srt`, SHA-256
+  `bb94a3c5146ceb103321b7c89e989e08ef190e7a6288a06a7cf33299ce07e51d`, span
+  `00:01:48,720-00:02:02,759` (a lead, not proof).
+- Web evidence for missing enum bridges, read 2026-12-17:
+  - `https://deadlock.wiki/Melee_Damage` — Bonus Melee Damage items and melee
+    scaling.
+  - `https://deadlock.wiki/Rebuttal` — Rebuttal: −1.25 s Parry Cooldown
+    (4.5 s → 3.25 s).
+  - `https://deadlock.wiki/Stamina_Mastery` — +23% Air Jump / Air Dash distance.
+  - `https://deadlock.wiki/Diviner%27s_Kevlar` — +10% Ultimate Cooldown Reduction.
+  - `https://deadlock.wiki/Ability_Cooldown` — cooldown reduction stat definitions.
+  These URLs are recorded in `data/interactions.json.sources.web_evidence`.
+- Live `abilities.vdata`/`heroes.vdata` remaining the shape judge; wiki pages only
+  confirm the enum bridge/direction and the named stat values above, never invent
+  a coefficient.
 
-## Transcript lead
+## Live data baked
 
-The passage says sprint speed bonuses, and move speed bonuses from items like
-Enduring Speed, also improve Magic Carpet flight speed (with sprint described as
-more effective than move speed). The vdata has no explicit scale field or
-coefficient for this, so the mod encodes only direction: `Sprint Speed → Bonus Fly
-Speed ↑` and `Move Speed → Bonus Fly Speed ↑`, both tagged `transcript +
-abilities.vdata`.
+`data/interactions.json` (schema `soul-lens.interactions/1`, build 6913) summary:
 
-## Live data found and baked
+```
+items 173 · item_incoming 346 · items_with_incoming 128
+heroes 44 · abilities 663 (all bound ability slots; 176 signature)
+hero_base_entries 1491 · hero_upgrade_entries 18
+ultimate_entries 44 · melee_scaling_entries 3 · hero_scalings 16
+special_edges 2
+```
 
-`data/interactions.json` (build 6913) has 173 items, 346 incoming scaling entries
-(128 items with at least one), 44 heroes, 176 signature abilities, 957 base
-ability scaling entries, 18 tier-upgrade entries, 16 hero-level scaling entries
-and 2 Magic Carpet special edges. Incoming entries use a property's
-`m_subclassScaleFunction` or `m_eScaleType`; ability entries use signature ability
-properties and `m_vecPropertyUpgrades` (`m_eScaleStatFilter`); hero entries use
+Every entry has `stat`/`stat_label` (source stat), `prop`/`prop_label` (changed
+target property), `owner`/`owner_name`, `kind` (`item`, `ability`, `hero`,
+`special`), `dir` (`up`/`down`), `value` (the live value or scale where vdata
+carries one), `evidence` and `ref` (vdata path or transcript span). Incoming
+entries use an item property's `m_subclassScaleFunction` or `m_eScaleType`;
+ability entries cover every bound ability slot (not only signature abilities) and
+`m_vecPropertyUpgrades` (`m_eScaleStatFilter`); hero entries use
 `m_mapScalingStats`. Item grants exclude conditional, proc, ambush, stack-only and
 imbued-only props.
 
-The card shows incoming entries for the hovered item, outgoing entries for the
-current hero's signature abilities and hero scaling fed by the item's grant, and
-the transcript-backed Magic Carpet edges when the item grants Sprint Speed or Move
-Speed. It draws only when `SoulLensLiveBuild === interactions.build`; otherwise it
-names the refusal.
+New confirmed enum bridges in `tools/build_interactions.py`:
+
+- `BonusMeleeDamagePercent` → `ELightMeleeDamage` + `EHeavyMeleeDamage`
+  (three melee-scaling ability entries; wiki `Melee_Damage`).
+- `BonusHeavyMeleeDamage` → `EHeavyMeleeDamage` (item grant mapped to heavy melee).
+- `ParryCooldownReduction` → `EParryCooldown` (Rebuttal −1.25 s / 4.5 s → 3.25 s;
+  `citadel_ability_melee_parry` entry; wiki `Rebuttal`).
+- `AirMoveIncreasePercent` → `EAirMoveDistanceScale` (Stamina Mastery +23% air
+  jump/dash distance; wiki `Stamina_Mastery`).
+- `UltimateCooldownReduction` → `EUltimateCooldown` (Diviner's Kevlar +10%;
+  wiki `Diviner%27s_Kevlar`). Every `ESlot_Signature_4` ultimate also receives a
+  synthetic `EUltimateCooldown` entry (44 entries), so the item names the
+  ultimates it affects.
+- `STAT_EVIDENCE` tags entries whose stat bridge came from the wiki, while
+  `ref`/`evidence` still name the live vdata path; every entry keeps a vdata
+  source.
+
+## Shown in the overlay
+
+The Hidden Interactions section sits in the secondary overlay under Effective
+Stats. It draws incoming entries for the hovered item, outgoing entries for all
+bound abilities of the current shop hero plus hero-level scaling fed by the item's
+grants, and the two Magic Carpet transcript edges when the item grants Sprint
+Speed or Move Speed. It draws only when `SoulLensLiveBuild === interactions.build`;
+otherwise it names the refusal. Each line shows target, source stat, changed
+property and direction, live value/scale where present, and evidence; no invented
+coefficient for transcript edges or answerless scalings.
 
 ## Unconfirmed leads, left out of the mod
 
-- **Light Melee items → light-melee-scaling abilities.** Items expose
-  `BonusMeleeDamagePercent` / display `EBaseMeleeDamageIncrease`; Bebop Exploding
-  Uppercut, Calico Leaping Slash and Viscous Puddle Punch scale `ELightMeleeDamage`.
-  No explicit enum bridge in the vdata proved the link, so it is omitted.
-- **Weapon Power / Weapon Damage scale ability scalings.** Paradox Kinetic Carbine
-  (min/max bonus bullet damage), Venator Consecrating Grenade and Ira Domini scale
-  `EWeaponPower` / `EWeaponDamageScale`; no mapped general item provider was
-  found, so they are omitted.
-- **Diviner's Kevlar ultimate cooldown → ultimates.** The item grants
-  `UltimateCooldownReduction`; no `EUltimateCooldown` ability scale reference was
-  found, so it is omitted.
+- **General Weapon Power / Weapon Damage scale ability scalings.** Paradox Kinetic
+  Carbine, Venator Consecrating Grenade and Ira Domini scale `EWeaponPower` /
+  `EWeaponDamageScale`; no mapped general item provider was found, so no item
+  entry claims the link.
 - **Level-Up Boons and other non-item stats.** 26 ability scaling entries use
   `ELevelUpBoons`; other non-item stats such as `EMeleeRange` and
-  `EChannelDuration` also exist in the catalogue. No shop item grants these, so
-  they are not shown on an item card; item-incoming Boons scalings do show.
+  `EChannelDuration` also exist. No shop item grants these, so they are not shown
+  as outgoing rows on an item card; item-incoming Boons scalings do show.
 - **Numeric Magic Carpet ratio.** The transcript says sprint is more effective
-  than move speed; the live data carries no coefficient, so no number is shown.
-- **Conditional/imbued-only item props.** Excluded from general grants by design
-  so the card never claims a buff the data does not generally grant.
-
-## Refusals and defects named
-
-- Direct repo script path through the door: `script-path-refused`; used the
-  scratch runner `run_repo_tool.py`.
-- `D:` localization argument: `script-path-refused` (detail `scope-out`); labels
-  were extracted through a door script instead.
-- `scope --declare deadlock-live --root D:/SteamLibrary/steamapps/common/Deadlock`:
-  `scope-not-a-repo`.
-- Transcript argument under `deadlock-tech-transcripts`:
-  `ticket-does-not-name-the-project`; copied transcript into scratch for the bake.
-- Writing the older systems ticket `F:/Documents/systems_orchestration_manager/
-  tickets/T-BUFFY-0011.md` through door `write` / `ticket`: `agents-stale` (the
-  file carries soul-lens AGENTS digest `c561…`, systems `AGENTS.md` carries
-  `ff914…`). The final findings and unconfirmed leads are recorded in the repo
-  ticket `tickets/T-BUFFY-0011.md` and this probe; the older ticket is not edited
-  by raw tools.
-- `install.ps1`: Windows `python.exe` alias fails to launch; install done through
-  the door script `install_vpk.py` (WSL Debian Python).
-- Browser preview `register` of a path outside the chat workspace: refused with
-  "HTML previews must be inside this thread's workspace."; the witness was served
-  read-only on localhost and checked in the preview.
+  than move speed; live data carries no coefficient, so only the direction is
+  shown.
+- **Conditional / imbued-only item props.** Excluded from general grants so the
+  overlay never claims a buff the data does not generally grant.
 
 ## Checks and evidence
 
-- Live layout drifted at build 6913; `data/live2` refreshed from the live
-  extraction, overlay regenerated (315 lines), `tools/check_live.py
-  --write-report`: `details layout matches the installed build (6913):
-  c8d20e5e74d6233313f37e9f764ddc4c`.
-- `tools/build_addon.py`: `OK: 5 compiled, 0 failed`; 9 files packed, 6,608,503
-  bytes; `dist` VPK SHA-256
-  `9d12e6ef321a9a67cf867fd04126f78b388875c872a5cbfac7d76db7313fc8fe`;
-  `tools/verify_vpk.py` passes 9 files and every required path mounted.
-- Installed VPK identical to `dist` (same size and SHA-256); `gameinfo.gi` mount
-  line added with `gameinfo.gi.soul-lens-bak` backup.
-- Browser witness checked with preview evaluate and screenshots: Magic Carpet
-  card shows `Sprint Speed → Bonus Fly Speed ↑` and `Move Speed → Bonus Fly Speed
-  ↑` with `transcript + abilities.vdata`, plus Sinclair's abilities and hero
-  scaling; footer reads `interactions 6913/173 · section 6913`. The only console
-  errors are expected missing `s2r://` texture URLs in the browser stand-in.
-- In-game check: not run. Deadlock was not running and this Freebuff Desktop
-  reports computer use is unavailable; the card was not hovered in game.
+- `python tools/build_interactions.py` bake summary matches the numbers above;
+  `tools/ingest.py --rebake` merges interactions into `data/items.json` and
+  `panorama/scripts/soul_lens_data.js`; unittest 49 tests OK.
+- Harness checks: summary counts; Bebop has a signature ultimate entry with
+  `EUltimateCooldown`; `citadel_ability_melee_parry` has an `EParryCooldown` down
+  entry; hidden interaction rendering asserts source/target/direction/evidence
+  columns; no invented value for transcript edges.
+- Live layout check: `details layout matches the installed build (6913):
+  c8d20e5e74d6233313f37e9f764ddc4c`. CSDK compiled 7, failed 0; VPK packed 12
+  files, 7,090,157 bytes, SHA-256
+  `22862bf0081858bba5d23167fa18d8830eee4f1a110cb2dd6badf94342c5514c`,
+  installed identical.
+- Public release: `https://github.com/alacripose/soul-lens/releases/tag/v0.3.0`
+  (CI release asset `pak01_dir.vpk`; asset digest verified against the built and
+  installed VPK).
+
+## Refusals and defects named
+
+- `tools/build_addon.py` first compile of the overlay layout:
+  `RESOURCE COMPILE ERROR: Found root panel with 'id' attribute, which is not
+  permitted` at `soul_lens_overlay.xml(17,3)`; removed the root `id`, recompiled
+  clean.
+- Harness host-hide check initially failed because the fake Panel kept a stale
+  `className` after `RemoveClass`; fixed fake class setters; harness PASS.
+- `install.ps1` Windows `python.exe` alias fails on this machine; install ran
+  through the door's WSL Debian Python script `install_vpk.py`.
+- In-game hover not run this pass: Deadlock was closed and computer use was
+  unavailable. The real layout check, CSDK compile, VPK verify, harness and static
+  browser layout witness are the proof recorded; in-game view remains the owner's
+  acceptance witness.
