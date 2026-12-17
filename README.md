@@ -101,7 +101,7 @@ An item with no standing weapon terms — most spirit and vitality items — col
 the Weapon Power and Standing DPS tiles instead of printing a zero. Its WPA tile
 still prints, because the win/loss data covers every item.
 
-Under the tiles, three blocks read the live sources:
+Under the tiles, four blocks read the live sources:
 
 - **Imbue target** — the item's target-only properties from the live item asset,
   under "The ability you imbue". The ability itself is the player's runtime choice
@@ -113,6 +113,15 @@ Under the tiles, three blocks read the live sources:
   matches minus the hero's overall item win rate, in percentage points; rows under
   500 matches or 1pp are dropped, and the arrows follow the tier order. This is a
   measured association, not a causal counter.
+- **Hidden interactions** — the hovered item's own scaling entries, then the
+  current hero's signature ability scalings and hero-level scaling stats fed by the
+  stats this item grants, plus the transcript-backed Magic Carpet flight edges.
+  Every line names the target, the source stat, the value it changes and the arrow
+  of its direction, and ends with its evidence tag (`abilities.vdata`,
+  `heroes.vdata`, or `transcript + abilities.vdata`). The block draws only when the
+  installed build matches the interactions bake; otherwise it says
+  `refused: no hidden interactions baked for build <N> (baked <M>)`. An unknown or
+  interaction-free item collapses the block.
 - **Effective stats** — hero-scaled lines first (max health, light/heavy melee,
   health regen, effective DPS), then every labelled item property, two per line. A
   base the bake does not carry is skipped rather than invented.
@@ -121,8 +130,34 @@ The blocks are Labels, not nested flow Panels. A Panorama Panel has no intrinsic
 height, so a panel-based block drew its heading over its own content; a Label sizes
 to its text and stacks. The expanded table is one `html="true"` Label.
 
-The three blocks live in the click-through details layout only; the compact hover
+The four blocks live in the click-through details layout only; the compact hover
 card keeps the six tiles.
+
+### Where hidden interactions come from
+
+`data/interactions.json` is baked by `tools/build_interactions.py` from live build
+6913's `scripts/abilities.vdata`, `scripts/heroes.vdata`, English localization and
+the item catalogue. It records the source path and SHA-256 of each live file, and
+no machine path. It covers 173 items (346 incoming scaling entries, 128 items with
+at least one), 44 heroes with 176 signature abilities (957 base scaling entries
+plus 18 tier-upgrade entries), 16 hero-level scaling entries, and the two
+Magic Carpet flight-speed edges.
+
+Incoming entries come from an item property's `m_subclassScaleFunction` (or
+`m_eScaleType`), using its specific stat or class-name mapping. Ability entries
+come from signature ability properties and `m_vecPropertyUpgrades`
+(`m_eScaleStatFilter`). Hero entries come from `m_mapScalingStats`. Item grants
+come from explicit positive properties and `m_eProvidedPropertyType`; conditional,
+proc, ambush and imbued-only props are excluded so the card never claims a general
+buff where the data only grants a conditional or single-ability one.
+
+The Magic Carpet edges are marked `transcript + abilities.vdata`: the transcript
+at 00:01:48,720-00:02:02,759 says sprint speed bonuses raise flight speed more
+effectively than move speed bonuses from items like Enduring Speed; live data
+confirms Magic Carpet's `FlyMoveSpeed` (localized `Bonus Fly Speed`) and that
+Trophy Collector, Sprint Boots and other items grant sprint speed while Enduring
+Speed grants move speed. The vdata has no explicit scale field for this edge, and
+the UI note says so. All other entries are pure live-data scalings.
 
 ## Install
 
@@ -158,6 +193,10 @@ never needs the network and a card cannot hang:
 python tools/ingest.py                       # live network; writes data/items.json, data/provenance.json and the baked script
 python tools/ingest.py --from-cache          # rebuild from data/cache (only statlocker's new heroes are fetched)
 python tools/ingest.py --no-statlocker       # skip statlocker's per-hero ranking, one request per hero
+python tools/build_interactions.py --build 6913 --abilities scripts/abilities.vdata \
+    --heroes scripts/heroes.vdata --localization resource/localization \
+    --transcript transcript.srt --out data/interactions.json
+python tools/ingest.py --rebake              # merge data/interactions.json into data/items.json and the baked script
 python tools/record_fixture.py --hero Haze   # re-record the WPA recomputation fixture
 python tools/check_live.py --write-report    # compare the override with the installed build
 ```
@@ -240,8 +279,11 @@ a skip, never as a pass.
 | `panorama/layout/tooltips/citadel_tooltip_mod_details.xml` | the live details layout plus the passive section and its script includes |
 | `panorama/scripts/soul_lens.js` | reads the card and the open shop, writes the section's sentence and six tiles, refuses unknown data |
 | `panorama/scripts/soul_lens_data.js` | generated catalogue the overlay reads |
-| `panorama/styles/soul_lens.css` | the section's passive header, summary and tile layout |
-| `tools/ingest.py` | item catalogue, per-hero WPA, purchase times, Statlocker rankings and live build → `data/` and the baked script |
+| `panorama/styles/soul_lens.css` | the section's passive header, summary, tile and hidden-interaction layout |
+| `data/interactions.json` | live build 6913 hidden stat interactions: item scaling, ability and upgrade scaling, hero scaling, item grants and transcript edges |
+| `tools/build_interactions.py` | bakes `data/interactions.json` from live `abilities.vdata`, `heroes.vdata`, localization and the item catalogue |
+| `tools/kv3lite.py` | the small KeyValues3 reader used by `build_interactions.py` |
+| `tools/ingest.py` | item catalogue, per-hero WPA, purchase times, Statlocker rankings, interactions merge and live build → `data/` and the baked script |
 | `tools/statlocker.py` | reads Statlocker's per-hero ranking endpoint into rank, pick rate and buy time |
 | `tests/test_statlocker.py` | the parse path against the captured response |
 | `tests/fixtures/statlocker-eternus-haze.json` | captured `/api/info/eternus-item-analysis/13` response, 168 ranked items |
@@ -256,7 +298,7 @@ a skip, never as a pass.
 | `tests/test_ingest.py` | economy, source adapters and shipped-data checks |
 | `tests/test_wpa.py` | recomputes the baked WPA from the recorded fixture |
 | `tests/fixtures/haze-wpa.json` | recorded Haze response: 156 item rows plus the hero baseline |
-| `docs/soul-lens-surface.html` | browser witness: the shipped script drawing three cards |
+| `docs/soul-lens-surface.html` | browser witness: the shipped script drawing five cards, including Magic Carpet / Sinclair's hidden interactions |
 | `install.ps1` | compile, pack, install, mount |
 
 ## Boundaries
@@ -267,7 +309,10 @@ a skip, never as a pass.
   hero and the list order from the open shop. The bake supplies the item terms,
   the recorded outcome data and the purchase times.
 - **No invented numbers.** A missing item, a missing term, a small sample, a
-  missing hero or a missing key is named in the section, not filled.
+  missing hero or a missing key is named in the section, not filled. Hidden
+  interactions carry only a direction and their named live-data or transcript
+  source; no coefficient is invented, and conditional/imbued-only item props are
+  not promoted to general stat grants.
 - **No network in the client.** The VPK carries the catalogue; the ingest is a
   build step that runs on this machine.
 - **No hero baseline damage.** DPS is a percentage of the current weapon, so a
@@ -282,34 +327,62 @@ a skip, never as a pass.
   souls per +1% WPA; +85% power (75 souls / +1%); buy ≈ 30:51 for Haze.
   `tests/test_wpa.py` recomputes the figure from `tests/fixtures/haze-wpa.json`
   and compares it to the baked row.
-- Override matches the installed build 6864 (Nov 18 2026); the live-layout
-  digest is in `data/live-layout.json`.
+- Override matches the installed build 6913; the live-layout digest is
+  `c8d20e5e74d6233313f37e9f764ddc4c` (`data/live-layout.json`, `same: true`).
+  `data/live2` holds the refreshed live layout from build 6913 and the overlay was
+  regenerated from it (315 lines).
 - Catalogue: 173 shopable items, 27 with a weapon power term, 45 with a DPS term.
+- Hidden interactions (`data/interactions.json`, build 6913): 173 items, 346
+  incoming scaling entries (128 items with at least one), 44 heroes with 176
+  signature abilities (957 base scaling entries plus 18 tier-upgrade entries), 16
+  hero-level scaling entries, 2 Magic Carpet flight-speed edges (Sprint Speed and
+  Move Speed to Bonus Fly Speed, evidence `transcript + abilities.vdata`). Sources
+  carry live `abilities.vdata` SHA-256 `db66b1dd…` and `heroes.vdata` SHA-256
+  `f3fb8c6c…`, 891 localization labels, and transcript SHA-256 `bb94a3c5…`; no
+  machine path is stored.
 - Hero outcome data: 44 heroes, 6,831 WPA rows, 702 of them under the 2,000-match
   floor and printed as refusals, from the keyless analytics endpoints.
-- `python -m unittest discover -s tests` — 43 tests, `tests/test_statlocker.py`'s nine
-  of them against `tests/fixtures/statlocker-eternus-haze.json`.
-- `node tools/tests/test_soul_lens.js` — 54 checks, including the six tile ids, the
-  reused card's shop place and statlocker rank, a header change under the same
-  hovered item after 700 ticks, and a refused statlocker source reading `unavailable`.
+- `python -m unittest discover -s tests` — 49 tests, including 23 in
+  `tests/test_ingest.py` (interactions schema, source evidence, no machine paths)
+  and `tests/test_statlocker.py`'s nine against the captured response.
+- `node tools/tests/test_soul_lens.js` — 112 checks, including the six tile ids,
+  the reused card's shop place and statlocker rank, a header change under the same
+  hovered item after 700 ticks, a refused statlocker source reading `unavailable`,
+  and the hidden-interaction block (Magic Carpet/Sinclair, no-hero, Enduring Speed,
+  Trophy Collector, Duration Extender/Arcane Surge, build mismatch, missing data,
+  empty item, evidence audit and collapse).
 - `python tools/gate.py` — unit, harness, live, no-heredoc and shipped all pass.
 - Statlocker rankings: `python tools/ingest.py --from-cache` read 44 heroes, 7,372
   item rows (172-item tables, cohort `minRank=103`, 416,571 analyzed matches), 0
   refused; each hero's URL, cache file and SHA-256 is in `data/provenance.json`.
-- `docs/soul-lens-surface.html` draws all three cases from the shipped script:
-  the worked example with all six tiles, Slowing Hex in the screenshot's passive
-  shape, and an item the bake does not know collapsing the section.
-- The packed VPK (`tools/build_addon.py`, CSDK 13 compile + S2V) carries nine
-  paths: the compiled details layout, three compiled scripts, the compiled
-  stylesheet, and the raw `.js`/`.css` alongside them; `tools/verify_vpk.py`
-  refuses an archive without the compiled assets.
-- `install.ps1` end to end on this machine: stamp 6864, terms snapshot
-  `blake2b:05fd3356…`, `OK: 5 compiled, 0 failed`, nine files packed, mount line
-  present, installed VPK byte-identical to `dist/` (`sha256 a2a53ba8…`).
-- The passive section is not yet witnessed in game: the browser witness is the
-  current proof. The prior raw-row shape was witnessed in build 6864 as
-  `wpa +5.0% · 1277 souls/%`, `buy 29:18` under Ricochet's stat boxes
-  (`data/shots/native6.jpg`).
+- `docs/soul-lens-surface.html` draws five cards from the shipped script: the
+  worked example (Glass Cannon) with all six tiles, Slowing Hex in the screenshot's
+  passive shape, an item the bake does not know collapsing the section, the Magic
+  Carpet / Sinclair hidden-interaction card, and Surge of Power. Checked in the
+  preview at `http://127.0.0.1:8766/docs/soul-lens-surface.html`: the Magic Carpet
+  card shows its own incoming scalings, `Sprint Speed → Bonus Fly Speed ↑` and
+  `Move Speed → Bonus Fly Speed ↑` (`transcript + abilities.vdata`), Vexing Bolt /
+  Spectral Assistant / Rabbit Hex / Audience Participation, and `Sinclair · Spirit
+  Power → Move Speed ↑` (`heroes.vdata`). The footer state reads `interactions
+  6913/173 · section 6913`.
+- The packed VPK (`tools/build_addon.py`, CSDK 13 compile + S2V) compiled 5,
+  failed 0, and packed 9 files (6,608,503 bytes); `dist/soul_lens/pak01_dir.vpk`
+  SHA-256 `9d12e6ef321a9a67cf867fd04126f78b388875c872a5cbfac7d76db7313fc8fe`.
+  `tools/verify_vpk.py` passes all 9 files and every required path mounted.
+- Installed in this pass through the door: stamp 6913 (`soul_lens_build.js`); the
+  terms archive has no 6913 snapshot yet, so the weapon tiles withhold terms for
+  6913 as designed while the interactions draw for 6913. The mount line
+  `Game\t\t\tcitadel/addons/soul_lens` was added to `gameinfo.gi` (backup
+  `gameinfo.gi.soul-lens-bak`), and the installed VPK is byte-identical to
+  `dist/` (6,608,503 bytes, SHA-256 `9d12e6ef…`). `install.ps1` itself could not
+  run because this machine's Windows `python.exe` alias fails to launch; stamp,
+  build, verify and install ran through the door's WSL Debian Python.
+- The hidden-interactions block was not witnessed in game: Deadlock was not
+  running at install time and this Freebuff Desktop reports computer use is
+  unavailable, so the card could not be hovered. The browser witness is the
+  current visual proof; the installed VPK is ready for the next launch. The prior
+  raw-row shape was witnessed in build 6864 as `wpa +5.0% · 1277 souls/%`,
+  `buy 29:18` under Ricochet's stat boxes (`data/shots/native6.jpg`).
 - A stamped build with no snapshot was witnessed refusing before that:
   `power no 9999`, dps collapsed, wpa still drawn
   (`data/shots/stale-terms-zoom6.jpg`).

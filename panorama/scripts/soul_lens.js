@@ -12,6 +12,8 @@
 //      measured WPA and purchase times, and Statlocker's per-hero ranking
 //   3. the open shop, when it can be found - the hero the header names, and the
 //      hovered item's place in the shop's own recommended list (`#ShopModsRecommended`)
+//   4. the baked interactions catalogue (`data.interactions`) - the hovered item's
+//      own scaling entries and the abilities its granted stats feed, live build only
 //
 // Every tile carries the source of its number. A number that a source cannot
 // answer for is a sentence in the tile, never a zero or a blank, and never another
@@ -575,6 +577,135 @@
         }
     }
 
+    // Hidden stat interactions. Incoming entries are the hovered item's own
+    // scaling properties. Outgoing entries are the current hero's signature
+    // ability scalings (and hero-level scaling stats) fed by the stats this item
+    // grants, plus the transcript-backed Magic Carpet flight edges. Entries are
+    // grouped per target: `Target · Source stat → Property ↑, Property ↓ · [source]`.
+    function interactionLine(group) {
+        var parts = [];
+        for (var s = 0; s < group.stats.length; s += 1) {
+            var stat = group.stats[s];
+            var props = [];
+            for (var p = 0; p < stat.props.length; p += 1) {
+                var prop = stat.props[p];
+                var label = prop.label + (prop.tier ? " (T" + prop.tier + ")" : "");
+                var cls = prop.dir === "down" ? "SoulLensDown" : "SoulLensUp";
+                props.push(span(cls, label + (prop.dir === "down" ? " ↓" : " ↑")));
+            }
+            parts.push(span("SoulLensIxStat", stat.label) + " → " + props.join(", "));
+        }
+        var ref = group.evidence ? " " + span("SoulLensIxRef", "[" + group.evidence + "]") : "";
+        return span("SoulLensIxTarget", group.target) + " · " + parts.join(" · ") + ref;
+    }
+
+    function groupInteractions(entries) {
+        var order = [];
+        var groups = {};
+        for (var i = 0; i < entries.length; i += 1) {
+            var entry = entries[i];
+            if (!entry || !entry.stat_label || !entry.owner_name || !entry.dir) continue;
+            var target = String(entry.owner_name);
+            var evidence = String(entry.evidence || "");
+            var gkey = String(entry.owner || target) + "|" + evidence;
+            var group = groups[gkey];
+            if (!group) {
+                group = { target: target, evidence: evidence, stats: [], byStat: {} };
+                groups[gkey] = group;
+                order.push(group);
+            }
+            var stat = group.byStat[entry.stat_label];
+            if (!stat) {
+                stat = { label: entry.stat_label, props: [], seen: {} };
+                group.byStat[entry.stat_label] = stat;
+                group.stats.push(stat);
+            }
+            var pkey = String(entry.prop_label || entry.prop || "") + "|" + entry.dir + "|" + (entry.tier || "");
+            if (!stat.seen[pkey]) {
+                stat.seen[pkey] = true;
+                stat.props.push({
+                    label: String(entry.prop_label || entry.prop || entry.stat_label),
+                    dir: entry.dir,
+                    tier: entry.tier || 0,
+                });
+            }
+        }
+        var lines = [];
+        for (var g = 0; g < order.length; g += 1) lines.push(interactionLine(order[g]));
+        return lines;
+    }
+
+    function renderInteractions(block, key, hero, document) {
+        var heading = byId(block, "SoulLensIx");
+        var note = byId(block, "SoulLensIxNote");
+        var node = byId(block, "SoulLensIxText");
+        if (!heading && !node) return;
+        function clear() {
+            setBlock(heading, false);
+            setBlock(note, false);
+            setBlock(node, false);
+            if (node) node.text = "";
+        }
+        function refusal(message) {
+            if (node) node.text = span("SoulLensIxRef", "refused: " + message);
+            if (note) note.text = "";
+            setBlock(heading, true);
+            setBlock(note, false);
+            setBlock(node, true);
+        }
+        var ix = document && document.interactions ? document.interactions : null;
+        if (!ix || !ix.items || !ix.heroes) { refusal("no hidden interactions baked"); return; }
+        var live = liveBuild();
+        if (!live) { refusal("installed build not stamped; hidden interactions withheld"); return; }
+        if (String(ix.build) !== String(live)) {
+            refusal("no hidden interactions baked for build " + live + " (baked " + (ix.build || "unknown") + ")");
+            return;
+        }
+        var item = ix.items[key] || null;
+        if (!item) { refusal("no hidden interactions row for this item"); return; }
+        var entries = [];
+        var incoming = item.incoming || [];
+        for (var i = 0; i < incoming.length; i += 1) entries.push(incoming[i]);
+        var grants = item.grants || {};
+        var granted = [];
+        for (var statKey in grants) {
+            if (Object.prototype.hasOwnProperty.call(grants, statKey)) granted.push(statKey);
+        }
+        var heroBlock = normalize(hero) && ix.heroes ? ix.heroes[normalize(hero)] : null;
+        if (heroBlock) {
+            var abilities = heroBlock.abilities || [];
+            for (var a = 0; a < abilities.length; a += 1) {
+                var abEntries = abilities[a].entries || [];
+                for (var b = 0; b < abEntries.length; b += 1) {
+                    if (granted.indexOf(abEntries[b].stat) !== -1) entries.push(abEntries[b]);
+                }
+            }
+            var scalings = heroBlock.scalings || [];
+            for (var c = 0; c < scalings.length; c += 1) {
+                if (granted.indexOf(scalings[c].stat) !== -1) entries.push(scalings[c]);
+            }
+        }
+        var specials = ix.special || [];
+        for (var sp = 0; sp < specials.length; sp += 1) {
+            var special = specials[sp];
+            if (special && granted.indexOf(special.stat) !== -1) {
+                entries.push({
+                    stat: special.stat, stat_label: special.stat_label,
+                    prop: special.prop, prop_label: special.prop_label,
+                    owner: "upgrade_magic_carpet", owner_name: special.target_name,
+                    kind: "special", dir: special.dir, evidence: special.evidence,
+                });
+            }
+        }
+        var lines = groupInteractions(entries);
+        if (!lines.length) { clear(); return; }
+        if (note) note.text = "live build " + ix.build + " · direction per stat · source named · transcript edges have no explicit scale field";
+        if (node) node.text = lines.join("<br/>");
+        setBlock(heading, true);
+        setBlock(note, true);
+        setBlock(node, true);
+    }
+
     // The sentence a native passive would carry: who the numbers are for, what the
     // item does for them, and what one point costs. It never states a figure that
     // the tile does not also carry.
@@ -618,6 +749,9 @@
             setBlock(byId(block, "SoulLensMatchNote"), false);
             setBlock(byId(block, "SoulLensDetail"), false);
             setBlock(byId(block, "SoulLensDetailText"), false);
+            setBlock(byId(block, "SoulLensIx"), false);
+            setBlock(byId(block, "SoulLensIxNote"), false);
+            setBlock(byId(block, "SoulLensIxText"), false);
             return;
         }
         setBlock(block, true);
@@ -718,6 +852,16 @@
         try { renderImbue(block, key, row); } catch (e) { log("imbue refused: " + String(e)); }
         try { renderMatch(block, key, hero, heroRow); } catch (e) { log("match refused: " + String(e)); }
         try { renderDetail(block, row, heroRow, cost); } catch (e) { log("detail refused: " + String(e)); }
+        try {
+            renderInteractions(block, key, hero, document);
+        } catch (e) {
+            log("interactions refused: " + String(e));
+            var ixNode = byId(block, "SoulLensIxText");
+            if (ixNode) ixNode.text = span("SoulLensIxRef", "refused: hidden interactions reader error");
+            setBlock(byId(block, "SoulLensIx"), true);
+            setBlock(byId(block, "SoulLensIxNote"), false);
+            setBlock(ixNode, true);
+        }
 
         // The card's own row groups two or three important attributes, and the
         // section uses the same split: four visible tiles keep the 2x2 shape, while
@@ -760,6 +904,9 @@
             for (var i = 0; i < ids.length; i += 1) clearTile(block, ids[i]);
             var wp = tileParts(block, "SoulLensWp");
             setTile(wp.tile, wp.value, wp.note, "no data", "baked catalogue", true, "refused");
+            setBlock(byId(block, "SoulLensIx"), false);
+            setBlock(byId(block, "SoulLensIxNote"), false);
+            setBlock(byId(block, "SoulLensIxText"), false);
             log("data refused: no SoulLensData global");
             return;
         }

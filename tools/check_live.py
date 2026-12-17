@@ -23,16 +23,43 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import pathlib
 import re
 import subprocess
 import sys
 
+ROOT = pathlib.Path(__file__).resolve().parents[1]
 LAYOUT = "panorama/layout/tooltips/citadel_tooltip_mod_details.xml"
 VPK = pathlib.Path("D:/SteamLibrary/steamapps/common/Deadlock/game/citadel/pak01_dir.vpk")
 STEAM_INF = pathlib.Path("D:/SteamLibrary/steamapps/common/Deadlock/game/citadel/steam.inf")
 S2V = pathlib.Path("C:/Users/ala/Downloads/cli-windows-x64/Source2Viewer-CLI.exe")
 MOD = pathlib.Path("panorama/layout/tooltips/citadel_tooltip_mod_details.xml")
+
+
+def host_path(path: pathlib.Path) -> pathlib.Path:
+    """Map a Windows drive path to its WSL mount when running under Linux."""
+    text = str(path)
+    if os.name != "nt":
+        match = re.match(r"^([A-Za-z]):/(.*)$", text)
+        if match:
+            return pathlib.Path(f"/mnt/{match.group(1).lower()}/{match.group(2)}")
+    return path
+
+
+def win_path(path: pathlib.Path) -> str:
+    """Windows tools launched through WSL interop need drive-letter arguments."""
+    text = str(path)
+    if os.name == "nt":
+        return text
+    if re.match(r"^[A-Za-z]:/", text):
+        return text
+    resolved = (path if path.is_absolute() else (ROOT / path)).resolve()
+    text = str(resolved)
+    match = re.match(r"^/mnt/([a-z])/(.*)$", text)
+    if match:
+        return f"{match.group(1).upper()}:/{match.group(2)}"
+    return text
 
 # The additions are removed wholly, indentation and line ending included: a CRLF file (which
 # Windows writes) and an LF one must strip to the same body, and the line after the block must
@@ -67,19 +94,21 @@ def live_text(base: pathlib.Path | None) -> tuple[str, dict]:
     if base is not None:
         info["source"] = f"saved copy {base}"
         return base.read_text(encoding="utf-8", errors="replace"), info
-    if not VPK.exists():
+    vpk_host = host_path(VPK)
+    s2v_host = host_path(S2V)
+    if not vpk_host.exists():
         raise SystemExit(f"REFUSED: {VPK} is not the installed build")
-    if not S2V.exists():
+    if not s2v_host.exists():
         raise SystemExit(f"REFUSED: {S2V} is missing; pass --base with a saved live copy")
-    work = pathlib.Path("data/live")
+    work = ROOT / "data/live"
     work.mkdir(parents=True, exist_ok=True)
     target = work / LAYOUT
     if target.exists():
         target.unlink()
     result = subprocess.run(
-        [str(S2V), "-i", str(VPK), "-f", LAYOUT.replace(".xml", ".vxml_c"),
-         "-o", str(work), "-d", "-q"],
-        capture_output=True, text=True,
+        [str(s2v_host), "-i", win_path(VPK), "-f", LAYOUT.replace(".xml", ".vxml_c"),
+         "-o", win_path(work), "-d", "-q"],
+        capture_output=True, text=True, cwd=str(ROOT),
     )
     if result.returncode != 0 or not target.exists():
         raise SystemExit(f"REFUSED: S2V did not write {target}: {result.stderr.strip()}")
@@ -88,9 +117,10 @@ def live_text(base: pathlib.Path | None) -> tuple[str, dict]:
 
 
 def build() -> str:
-    if not STEAM_INF.exists():
+    steam_inf = host_path(STEAM_INF)
+    if not steam_inf.exists():
         return "unknown"
-    for line in STEAM_INF.read_text(encoding="utf-8", errors="replace").splitlines():
+    for line in steam_inf.read_text(encoding="utf-8", errors="replace").splitlines():
         if line.startswith("ClientVersion"):
             return line.partition("=")[2].strip()
     return "unknown"

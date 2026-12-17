@@ -131,6 +131,9 @@ function tree(itemName, cost, hero, recommendNames) {
     }
     new Panel("SoulLensDetail", "SoulLensSectionLabel", body).text = "Effective stats";
     new Panel("SoulLensDetailText", "SoulLensDetailText", body);
+    new Panel("SoulLensIx", "SoulLensSectionLabel", body).text = "Hidden interactions";
+    new Panel("SoulLensIxNote", "SoulLensFine", body);
+    new Panel("SoulLensIxText", "SoulLensIxText", body);
     return { root, lens };
 }
 
@@ -531,7 +534,12 @@ const lensBlock = lensStart === -1 || lensEnd === -1 ? "" : layoutSource.slice(l
     check("the layout has no nested stat-row panels left", !/SoulLensDetailRow/.test(lensBlock));
     check("the expanded table is one auto-sized Label",
         /<Label id="SoulLensDetailText"[^>]*html="true"/.test(lensBlock));
+    check("the hidden-interactions heading and text are Labels too",
+        /<Label id="SoulLensIx" class="SoulLensSectionLabel"/.test(lensBlock) &&
+        /<Label id="SoulLensIxNote" class="SoulLensFine"/.test(lensBlock) &&
+        /<Label id="SoulLensIxText"[^>]*html="true"/.test(lensBlock));
     const css = fs.readFileSync(path.join(ROOT, "panorama/styles/soul_lens.css"), "utf8");
+    check("the hidden-interactions text has its own style", /\.SoulLensIxText\s*\{/.test(css));
     check("hero portraits keep square art instead of a 46x34 stretch",
         /\.SoulLensMatchIcon\s*\{[^}]*height:\s*46px/.test(css) &&
         !/\.SoulLensMatchIcon\s*\{[^}]*height:\s*34px/.test(css), css.match(/\.SoulLensMatchIcon\s*\{[^}]*\}/));
@@ -663,6 +671,142 @@ const matchPair = (() => {
     check("an unknown item collapses the expanded block",
         !extraShown(lens, "SoulLensDetail") && !extraShown(lens, "SoulLensDetailText"));
     check("an unknown item collapses the matchup block", !extraShown(lens, "SoulLensMatch"));
+    check("an unknown item collapses the hidden-interactions block",
+        !extraShown(lens, "SoulLensIx") && !extraShown(lens, "SoulLensIxNote") &&
+        !extraShown(lens, "SoulLensIxText"));
+}
+
+// ---- hidden stat interactions -------------------------------------------------
+const ix = data.interactions;
+{
+    check("the bake carries the hidden-interactions catalogue for build 6913",
+        !!ix && ix.schema === "soul-lens.interactions/1" && ix.build === "6913" &&
+        Object.keys(ix.items || {}).length === 173 && Object.keys(ix.heroes || {}).length === 44,
+        ix && (ix.schema + " build " + ix.build + " items " + Object.keys(ix.items || {}).length +
+            " heroes " + Object.keys(ix.heroes || {}).length));
+    const missing = [];
+    const audit = (entry, where) => {
+        if (!entry || !entry.stat_label || !entry.owner_name ||
+            (entry.dir !== "up" && entry.dir !== "down") || !entry.evidence) missing.push(where);
+    };
+    for (const [itemKey, item] of Object.entries((ix && ix.items) || {})) {
+        for (const entry of item.incoming || []) audit(entry, itemKey);
+    }
+    for (const [heroKey, hero] of Object.entries((ix && ix.heroes) || {})) {
+        for (const ability of hero.abilities || []) {
+            for (const entry of ability.entries || []) audit(entry, heroKey + "/" + ability.name);
+        }
+        for (const entry of hero.scalings || []) audit(entry, heroKey + "/hero");
+    }
+    check("every interaction entry names source stat, target, direction and evidence",
+        missing.length === 0, missing.slice(0, 5).join(", "));
+}
+
+{
+    const magic = data.items["magic carpet"];
+    const { root, lens } = tree("Magic Carpet", magic ? magic.cost : 0, "Sinclair");
+    load(root, data, "6913");
+    check("Magic Carpet draws hidden interactions on its live build",
+        extraShown(lens, "SoulLensIx") && extraShown(lens, "SoulLensIxNote") &&
+        extraShown(lens, "SoulLensIxText"), part(lens, "SoulLensIxText").text);
+    const text = part(lens, "SoulLensIxText").text;
+    check("Magic Carpet names Sprint Speed -> Bonus Fly Speed with the transcript source",
+        /Sprint Speed<\/span> → <span class="SoulLensUp">Bonus Fly Speed ↑/.test(text) &&
+        text.includes("[transcript + abilities.vdata]"), text);
+    check("Magic Carpet also names Move Speed -> Bonus Fly Speed from the same transcript edge",
+        /Move Speed<\/span> → <span class="SoulLensUp">Bonus Fly Speed ↑/.test(text), text);
+    check("Magic Carpet names its own incoming cooldown and duration scaling",
+        text.includes("Item Cooldown Reduction") && text.includes("Cooldown ↓") &&
+        text.includes("Ability Duration") && text.includes("Duration ↑"), text);
+    check("Magic Carpet as Sinclair names the abilities its Spirit Power and Duration feed",
+        text.includes("Vexing Bolt") && text.includes("Spectral Assistant") &&
+        text.includes("Rabbit Hex") && text.includes("Assistant Damage (T3)") &&
+        text.includes("[abilities.vdata]"), text);
+    check("Magic Carpet as Sinclair names the hero Spirit Power -> Move Speed scaling",
+        text.includes("Sinclair") && text.includes("Move Speed ↑") &&
+        text.includes("[heroes.vdata]"), text);
+    check("the hidden-interactions note names the live build and the transcript limitation",
+        part(lens, "SoulLensIxNote").text.includes("live build 6913") &&
+        part(lens, "SoulLensIxNote").text.includes("transcript edges have no explicit scale field"),
+        part(lens, "SoulLensIxNote").text);
+}
+
+{
+    const bare = tree("Magic Carpet", 6200);
+    load(bare.root, data, "6913");
+    const text = part(bare.lens, "SoulLensIxText").text;
+    check("without a hero header Magic Carpet still shows its own incoming scaling",
+        extraShown(bare.lens, "SoulLensIxText") && text.includes("Sprint Speed") &&
+        text.includes("Bonus Fly Speed ↑") && !text.includes("Spectral Assistant"), text);
+}
+
+{
+    const ext = data.items["duration extender"];
+    const { root, lens } = tree("Duration Extender", ext ? ext.cost : 0, "Sinclair");
+    load(root, data, "6913");
+    const text = part(lens, "SoulLensIxText").text;
+    check("Duration Extender as Sinclair reveals Ability Duration -> Spectral Assistant Duration up",
+        text.includes("Spectral Assistant") &&
+        text.includes("Ability Duration</span> → <span class=\"SoulLensUp\">Duration ↑") &&
+        text.includes("[abilities.vdata]"), text);
+    const surge = data.items["arcane surge"];
+    const surgeLens = tree("Arcane Surge", surge ? surge.cost : 0, "Sinclair");
+    load(surgeLens.root, data, "6913");
+    const surgeText = part(surgeLens.lens, "SoulLensIxText").text;
+    check("Arcane Surge adds Spirit Power, Range and Radius rows for Sinclair abilities",
+        surgeText.includes("Spirit Power</span>") && surgeText.includes("Ability Range</span>") &&
+        surgeText.includes("Ability Radius</span>") && surgeText.includes("Sinclair"), surgeText);
+}
+
+{
+    const trophy = data.items["trophy collector"];
+    const { root, lens } = tree("Trophy Collector", trophy ? trophy.cost : 0, "Haze");
+    load(root, data, "6913");
+    const text = part(lens, "SoulLensIxText").text;
+    check("Trophy Collector reveals Sprint Speed -> Magic Carpet Bonus Fly Speed",
+        text.includes("Magic Carpet") && text.includes("Sprint Speed</span>") &&
+        text.includes("Bonus Fly Speed ↑") && text.includes("[transcript + abilities.vdata]"), text);
+    const endurance = data.items["enduring speed"];
+    const speed = tree("Enduring Speed", endurance ? endurance.cost : 0, "Haze");
+    load(speed.root, data, "6913");
+    const speedText = part(speed.lens, "SoulLensIxText").text;
+    check("Enduring Speed reveals Move Speed -> Magic Carpet Bonus Fly Speed",
+        speedText.includes("Magic Carpet") && speedText.includes("Move Speed</span>") &&
+        speedText.includes("Bonus Fly Speed ↑"), speedText);
+}
+
+{
+    const magic = data.items["magic carpet"];
+    const { root, lens } = tree("Magic Carpet", magic ? magic.cost : 0, "Sinclair");
+    load(root, data, "9999");
+    const text = part(lens, "SoulLensIxText").text;
+    check("a build with no interactions bake is a named refusal, not stale entries",
+        extraShown(lens, "SoulLensIx") && extraShown(lens, "SoulLensIxText") &&
+        text.includes("refused:") && text.includes("no hidden interactions baked for build 9999") &&
+        text.includes("baked 6913") && !text.includes("Sprint Speed"), text);
+}
+
+{
+    const stripped = clone(data);
+    delete stripped.interactions;
+    const magic = stripped.items["magic carpet"];
+    const { root, lens } = tree("Magic Carpet", magic ? magic.cost : 0, "Sinclair");
+    load(root, stripped, "6913");
+    const text = part(lens, "SoulLensIxText").text;
+    check("missing interactions data is a named refusal",
+        extraShown(lens, "SoulLensIxText") && text.includes("no hidden interactions baked"), text);
+}
+
+{
+    const emptyKey = Object.keys(ix.items).find((key) =>
+        (ix.items[key].incoming || []).length === 0 && Object.keys(ix.items[key].grants || {}).length === 0);
+    if (emptyKey && data.items[emptyKey]) {
+        const { root, lens } = tree(data.items[emptyKey].name, data.items[emptyKey].cost, "Sinclair");
+        load(root, data, "6913");
+        check("an item with no interactions collapses the hidden-interactions block",
+            !extraShown(lens, "SoulLensIx") && !extraShown(lens, "SoulLensIxNote") &&
+            !extraShown(lens, "SoulLensIxText"));
+    }
 }
 
 console.log(failures ? `harness: FAIL (${failures})` : "harness: PASS");
