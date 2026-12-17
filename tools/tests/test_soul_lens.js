@@ -24,6 +24,7 @@ class Panel {
         this.parent = parent || null;
         this.children = [];
         this.textValue = "";
+        this.attrs = {};
         this.classes = new Set(this.className.split(/\s+/).filter(Boolean));
         if (parent) parent.children.push(this);
     }
@@ -51,13 +52,22 @@ class Panel {
     GetChildCount() { return this.children.length; }
     GetChild(index) { return this.children[index] || null; }
     GetParent() { return this.parent; }
-    GetAttributeString(key) { return key === "class" ? (this.className || "") : ""; }
-    AddClass(name) { this.classes.add(name); }
-    RemoveClass(name) { this.classes.delete(name); }
+    GetAttributeString(key) {
+        if (key === "class") return this.className || "";
+        return this.attrs[key] || "";
+    }
+    AddClass(name) { this.classes.add(name); this.className = Array.from(this.classes).join(" "); }
+    RemoveClass(name) { this.classes.delete(name); this.className = Array.from(this.classes).join(" "); }
     HasClass(name) { return this.classes.has(name); }
-    SetHasClass(name, on) { if (on) this.classes.add(name); else this.classes.delete(name); }
+    SetHasClass(name, on) {
+        if (on) this.classes.add(name); else this.classes.delete(name);
+        this.className = Array.from(this.classes).join(" ");
+    }
     SetImage(path) { this.image = String(path); }
-    SetAttributeString(key, value) { if (key === "hint") this.hint = String(value); }
+    SetAttributeString(key, value) {
+        this.attrs[key] = String(value);
+        if (key === "hint") this.hint = String(value);
+    }
 }
 
 // The shop's own recommended list: one `CitadelShopMod` (`mod_view`) per item, each
@@ -73,29 +83,33 @@ function recommended(root, names, id) {
 }
 
 function tree(itemName, cost, hero, recommendNames) {
-    const root = new Panel("", "root", null);
+    const root = new Panel("", "ShopRoot", null);
     if (hero) {
         const header = new Panel("HeroFavoritesHeaderLabel", "HeroFavoritesHeaderLabel", root);
         header.text = hero + "'s Recommended Mods";
     }
     if (recommendNames) recommended(root, recommendNames);
-    const contents = new Panel("", "ModHoverContents", root);
-    new Panel("BackgroundTexture", "", contents);
-    const view = new Panel("ModView", "", contents);
+
+    // Stock main tooltip: Stock content only, plus the host class the host script adds.
+    const host = new Panel("", "CitadelTooltipModDetails TooltipVisible", root);
+    const view = new Panel("ModView", "", host);
     const card = new Panel("ModCard", "", view);
     const nameArea = new Panel("", "mod_name_area", card);
-    const name = new Panel("ModName", "modName", nameArea);
+    const name = new Panel("ModName", "ModName", nameArea);
     name.text = itemName;
-    const costLabel = new Panel("ItemCost", "", card);
+    const costLabel = new Panel("ItemCost", "ModCost", card);
     costLabel.text = String(cost);
 
-    const lens = new Panel("SoulLens", "SoulLens", contents);
-    const header = new Panel("SoulLensHeader", "SoulLensHeader", lens);
+    // Secondary overlay loaded through UIShowCustomLayoutTooltip, with native structure.
+    const overlayCtx = new Panel("SoulLensOverlay", "SoulLensOverlay", root);
+    const passive = new Panel("AbilityType_Passive", "AppliedAttributes", overlayCtx);
+    const lens = new Panel("SoulLens", "SoulLens", passive);
+    const header = new Panel("", "CooldownHeader LeftRightFlow", lens);
     const head = new Panel("SoulLensHead", "ActivePassiveLabel", header);
     head.text = "Soul Lens";
-    const body = new Panel("SoulLensBody", "SoulLensBody", lens);
+    const body = new Panel("", "AppliedAttributesContainer SoulLensBody", lens);
     new Panel("SoulLensSummary", "SoulLensSummary ModInfoLabel", body);
-    const grid = new Panel("SoulLensGrid", "SoulLensGrid", body);
+    const grid = new Panel("SoulLensGrid", "StatsAppliedBackground SoulLensGrid", body);
     for (const [valueId, label] of [
         ["SoulLensWp", "Weapon Power"],
         ["SoulLensWpa", "WPA"],
@@ -104,37 +118,52 @@ function tree(itemName, cost, hero, recommendNames) {
         ["SoulLensShop", "Shop List"],
         ["SoulLensSl", "Statlocker"],
     ]) {
-        const tile = new Panel(valueId + "Tile", "SoulLensTile", grid);
+        const tile = new Panel(valueId + "Tile", "ImportantStatBox SoulLensTile", grid);
         const content = new Panel("", "ImportantStatContent", tile);
         new Panel(valueId, "SoulLensTileValue", content);
-        const labelPanel = new Panel("", "SoulLensTileLabel", content);
+        const labelPanel = new Panel("", "ImportantStatType", content);
         labelPanel.text = label;
-        new Panel(valueId + "Note", "SoulLensTileNote", content);
+        new Panel(valueId + "Note", "ImportantStatLabel SoulLensTileNote", content);
     }
 
-    // The additions are Labels in the body, exactly as overlay_details.py writes them.
-    new Panel("SoulLensImbue", "SoulLensSectionLabel", body).text = "Imbue target";
-    new Panel("SoulLensImbueName", "SoulLensLine", body);
-    new Panel("SoulLensImbueTarget", "SoulLensLine", body);
-    new Panel("SoulLensImbueNote", "SoulLensFine", body);
-    new Panel("SoulLensMatch", "SoulLensSectionLabel", body).text = "Matchups";
-    new Panel("SoulLensMatchNote", "SoulLensFine", body);
-    for (const [prefix, label] of [["Good", "Good against"], ["Bad", "Bad against"]]) {
-        const row = new Panel("SoulLens" + prefix + "Row", "SoulLensMatchRow", body);
-        new Panel("", "SoulLensMatchSide", row).text = label;
-        const tier = new Panel("", "SoulLensMatchTier", row);
-        for (let index = 1; index <= 3; index += 1) {
-            const cell = new Panel("SoulLens" + prefix + index, "SoulLensMatchHero", tier);
-            new Panel("SoulLens" + prefix + index + "Icon", "SoulLensMatchIcon", cell);
-            new Panel("SoulLens" + prefix + index + "Arrow", "SoulLensMatchArrow", cell);
-        }
+    function subsection(id, heading, extra) {
+        const wrap = new Panel(id, "SoulLensSub TopBottomFlow", lens);
+        const h = new Panel("", "CooldownHeader LeftRightFlow", wrap);
+        new Panel("", "ActivePassiveLabel", h).text = heading;
+        const b = new Panel("", "AppliedAttributesContainer SoulLensSubBody", wrap);
+        if (extra) extra(b);
+        return wrap;
     }
-    new Panel("SoulLensDetail", "SoulLensSectionLabel", body).text = "Effective stats";
-    new Panel("SoulLensDetailText", "SoulLensDetailText", body);
-    new Panel("SoulLensIx", "SoulLensSectionLabel", body).text = "Hidden interactions";
-    new Panel("SoulLensIxNote", "SoulLensFine", body);
-    new Panel("SoulLensIxText", "SoulLensIxText", body);
-    return { root, lens };
+    subsection("SoulLensImbue", "Imbue Target", (b) => {
+        new Panel("SoulLensImbueName", "SoulLensLine ModInfoLabel", b);
+        new Panel("SoulLensImbueTarget", "SoulLensLine ModInfoLabel", b);
+        new Panel("SoulLensImbueNote", "SoulLensFine", b);
+    });
+    subsection("SoulLensMatch", "Matchups", (b) => {
+        new Panel("SoulLensMatchNote", "SoulLensFine", b);
+        for (const [prefix, label] of [["Good", "Good against"], ["Bad", "Bad against"]]) {
+            const row = new Panel("SoulLens" + prefix + "Row", "SoulLensMatchRow LeftRightFlow", b);
+            new Panel("", "SoulLensMatchSide", row).text = label;
+            const tier = new Panel("", "SoulLensMatchTier LeftRightFlow", row);
+            for (let index = 1; index <= 3; index += 1) {
+                const cell = new Panel("SoulLens" + prefix + index, "ImportantStatBox SoulLensMatchHero", tier);
+                new Panel("SoulLens" + prefix + index + "Icon", "SoulLensMatchIcon", cell);
+                new Panel("SoulLens" + prefix + index + "Arrow", "SoulLensMatchArrow", cell);
+            }
+        }
+    });
+    subsection("SoulLensDetail", "Effective Stats", (b) => {
+        new Panel("", "SoulLensFine", b);
+        new Panel("SoulLensDetailText", "SoulLensDetailText", b);
+    });
+    subsection("SoulLensIx", "Hidden Interactions", (b) => {
+        new Panel("SoulLensIxNote", "SoulLensFine", b);
+        new Panel("SoulLensIxText", "SoulLensIxText", b);
+    });
+    root.__host = host;
+    root.__overlay = overlayCtx;
+    root.__events = [];
+    return { root, lens, host, overlayCtx };
 }
 
 function clone(value) {
@@ -143,25 +172,35 @@ function clone(value) {
 
 function load(panel, dataSource, liveBuild, ticks) {
     const queue = [];
-    const sandbox = {
-        console,
-        window: {},
-        $: {
-            Msg() {},
-            GetContextPanel: () => panel,
-            Schedule(delay, fn) { queue.push(fn); },
-            CreatePanel() { return new Panel("", "", panel); },
-        },
-    };
-    vm.createContext(sandbox);
-    if (dataSource !== null) {
-        vm.runInContext("window.SoulLensData = " + JSON.stringify(dataSource) + ";", sandbox);
-    } else {
-        sandbox.window.SoulLensData = null;
-    }
+    const win = {};
+    const events = panel.__events || (panel.__events = []);
     const stamp = liveBuild === undefined ? (dataSource && dataSource.build) : liveBuild;
-    vm.runInContext('var SoulLensLiveBuild = ' + JSON.stringify(stamp === undefined || stamp === null ? "" : stamp) + ";", sandbox);
-    vm.runInContext(fs.readFileSync(path.join(ROOT, "panorama/scripts/soul_lens.js"), "utf8"), sandbox);
+    function sandboxFor(context) {
+        const sandbox = {
+            console,
+            window: win,
+            $: {
+                Msg() {},
+                GetContextPanel: () => context,
+                Schedule(delay, fn) { queue.push(fn); },
+                CreatePanel() { return new Panel("", "", context); },
+                DispatchEvent() { events.push(Array.prototype.slice.call(arguments)); },
+            },
+        };
+        vm.createContext(sandbox);
+        vm.runInContext("window.SoulLensData = " + (dataSource === null ? "null" : JSON.stringify(dataSource)) + ";", sandbox);
+        vm.runInContext('var SoulLensLiveBuild = ' + JSON.stringify(stamp === undefined || stamp === null ? "" : stamp) + ";", sandbox);
+        return sandbox;
+    }
+    if (panel.__host) {
+        const hostSandbox = sandboxFor(panel.__host);
+        const overlaySandbox = sandboxFor(panel.__overlay);
+        vm.runInContext(fs.readFileSync(path.join(ROOT, "panorama/scripts/soul_lens_host.js"), "utf8"), hostSandbox);
+        vm.runInContext(fs.readFileSync(path.join(ROOT, "panorama/scripts/soul_lens.js"), "utf8"), overlaySandbox);
+    } else {
+        const sandbox = sandboxFor(panel);
+        vm.runInContext(fs.readFileSync(path.join(ROOT, "panorama/scripts/soul_lens.js"), "utf8"), sandbox);
+    }
     const budget = ticks === undefined ? 3 : ticks;
     for (let step = 0; step < budget && queue.length; step += 1) queue.shift()();
     return { panel, queue };
@@ -515,34 +554,64 @@ const rankedHero = (() => {
     check("a layout without the section is untouched", threw === null, threw && String(threw));
 }
 
-// ---- imbue target, live matchup tiers and the expanded stat block --------------
-// The additions are Labels, not nested Panels: these checks fail if the layout goes
-// back to zero-height flow containers or colliding stat columns.
-const layoutSource = fs.readFileSync(
+// ---- secondary overlay layout and host handshake ------------------------------
+const mainLayout = fs.readFileSync(
     path.join(ROOT, "panorama/layout/tooltips/citadel_tooltip_mod_details.xml"), "utf8");
-const lensStart = layoutSource.indexOf("soul-lens:begin");
-const lensEnd = layoutSource.indexOf("soul-lens:end");
-const lensBlock = lensStart === -1 || lensEnd === -1 ? "" : layoutSource.slice(lensStart, lensEnd);
+const overlaySource = fs.readFileSync(
+    path.join(ROOT, "panorama/layout/tooltips/soul_lens_overlay.xml"), "utf8");
+const hostSource = fs.readFileSync(path.join(ROOT, "panorama/scripts/soul_lens_host.js"), "utf8");
 
 {
-    check("the shipped layout has the Soul Lens block", lensBlock !== "");
-    check("the added headings are Labels, which carry their own height",
-        /<Label id="SoulLensImbue" class="SoulLensSectionLabel"/.test(lensBlock) &&
-        /<Label id="SoulLensMatch" class="SoulLensSectionLabel"/.test(lensBlock) &&
-        /<Label id="SoulLensDetail" class="SoulLensSectionLabel"/.test(lensBlock),
-        lensBlock.slice(0, 200));
-    check("the layout has no nested stat-row panels left", !/SoulLensDetailRow/.test(lensBlock));
+    check("the stock main tooltip stays unmodified except the host script include",
+        !/SoulLens|soul_lens\.css/.test(mainLayout) &&
+        /<include src="file:\/\/\{resources\}\/scripts\/soul_lens_host\.js" \/>/.test(mainLayout),
+        mainLayout.slice(0, 200));
+    check("the main tooltip does not load the data or overlay script itself",
+        !/soul_lens_data\.js|soul_lens\.js/.test(mainLayout));
+    check("the host uses Deadlock's own tooltip overlay events and the separate layout",
+        hostSource.includes("UIShowCustomLayoutTooltip") &&
+        hostSource.includes("UIHideCustomLayoutTooltip") &&
+        hostSource.includes("file://{resources}/layout/tooltips/soul_lens_overlay.xml") &&
+        hostSource.includes("SoulLensOverlay"));
+    check("the overlay layout is under the native passive id",
+        /id="AbilityType_Passive"/.test(overlaySource) && /class="AppliedAttributes/.test(overlaySource));
+    check("the overlay uses native passive headers and ModInfoLabel bodies",
+        /class="CooldownHeader LeftRightFlow"/.test(overlaySource) &&
+        /class="ActivePassiveLabel"/.test(overlaySource) &&
+        /SoulLensSummary ModInfoLabel/.test(overlaySource));
+    check("the overlay uses native ImportantStatBox stat tiles",
+        (overlaySource.match(/class="ImportantStatBox SoulLensTile"/g) || []).length === 6 &&
+        /StatsAppliedBackground SoulLensGrid/.test(overlaySource));
+    check("the overlay has no nested stat-row panels", !/SoulLensDetailRow/.test(overlaySource));
     check("the expanded table is one auto-sized Label",
-        /<Label id="SoulLensDetailText"[^>]*html="true"/.test(lensBlock));
+        /<Label id="SoulLensDetailText"[^>]*html="true"/.test(overlaySource));
     check("the hidden-interactions heading and text are Labels too",
-        /<Label id="SoulLensIx" class="SoulLensSectionLabel"/.test(lensBlock) &&
-        /<Label id="SoulLensIxNote" class="SoulLensFine"/.test(lensBlock) &&
-        /<Label id="SoulLensIxText"[^>]*html="true"/.test(lensBlock));
+        /<Panel id="SoulLensIx"/.test(overlaySource) &&
+        /<Label id="SoulLensIxNote"/.test(overlaySource) &&
+        /<Label id="SoulLensIxText"[^>]*html="true"/.test(overlaySource));
     const css = fs.readFileSync(path.join(ROOT, "panorama/styles/soul_lens.css"), "utf8");
     check("the hidden-interactions text has its own style", /\.SoulLensIxText\s*\{/.test(css));
     check("hero portraits keep square art instead of a 46x34 stretch",
         /\.SoulLensMatchIcon\s*\{[^}]*height:\s*46px/.test(css) &&
         !/\.SoulLensMatchIcon\s*\{[^}]*height:\s*34px/.test(css), css.match(/\.SoulLensMatchIcon\s*\{[^}]*\}/));
+}
+
+{
+    const { root, host } = tree(worked.item.name, worked.item.cost);
+    const { queue } = load(root, data);
+    check("the host marks the stock card for the overlay", host.HasClass("SoulLensHost"));
+    const show = root.__events.find((event) => event[0] === "UIShowCustomLayoutTooltip");
+    check("the host asks the game overlay manager to show the secondary tooltip beside the card",
+        !!show && show[1] === host && show[2] === "SoulLensOverlay" &&
+        show[3] === "file://{resources}/layout/tooltips/soul_lens_overlay.xml",
+        show && [show[0], show[2], show[3]].join(" | "));
+    check("the host shows the overlay once while the card stays visible",
+        root.__events.filter((event) => event[0] === "UIShowCustomLayoutTooltip").length === 1);
+    host.RemoveClass("TooltipVisible");
+    for (let step = 0; step < 6 && queue.length; step += 1) queue.shift()();
+    const hide = root.__events.find((event) => event[0] === "UIHideCustomLayoutTooltip");
+    check("the host hides the secondary tooltip with the game's own event when the card closes",
+        !!hide && hide[1] === host && hide[2] === "SoulLensOverlay", hide && [hide[0], hide[2]].join(" | "));
 }
 
 const imbueItem = Object.values(data.items).find((row) => row.imbue && row.cost);
@@ -700,6 +769,61 @@ const ix = data.interactions;
     }
     check("every interaction entry names source stat, target, direction and evidence",
         missing.length === 0, missing.slice(0, 5).join(", "));
+    check("the extended sweep covers every bound slot and names its web evidence",
+        ix.summary.signature_abilities === 176 && ix.summary.abilities > 176 &&
+        ix.summary.ultimate_entries === 44 && ix.summary.melee_scaling_entries === 3 &&
+        ix.summary.hero_upgrade_entries === 18 && !!ix.sources.web_evidence,
+        JSON.stringify(ix.summary));
+    check("the extended bake includes the hero's ultimate cooldown target and parry slot",
+        !!ix.heroes.bebop && ix.heroes.bebop.abilities.some((ability) =>
+            ability.slot_name === "ESlot_Signature_4" && ability.entries.some((entry) => entry.stat === "EUltimateCooldown")) &&
+        ix.heroes.bebop.abilities.some((ability) => ability.class_name === "citadel_ability_melee_parry" &&
+            ability.entries.some((entry) => entry.stat === "EParryCooldown" && entry.dir === "down")));
+}
+
+{
+    const item = data.items["melee charge"];
+    const hero = data.heroes.bebop ? data.heroes.bebop.name : "Bebop";
+    const { root, lens } = tree(item ? item.name : "Melee Charge", item ? item.cost : 0, hero);
+    load(root, data, "6913");
+    const text = part(lens, "SoulLensIxText").text;
+    check("Melee Charge reveals Bonus Melee Damage feeding Bebop Exploding Uppercut",
+        text.includes("Light Melee Damage</span> → <span class=\"SoulLensUp\">Uppercut Damage ↑") &&
+        text.includes("Uppercut") && text.includes("deadlock.wiki/Melee_Damage"), text);
+}
+
+{
+    const item = data.items["rebuttal"];
+    const hero = data.heroes.abrams ? data.heroes.abrams.name : "Abrams";
+    const { root, lens } = tree(item ? item.name : "Rebuttal", item ? item.cost : 0, hero);
+    load(root, data, "6913");
+    const text = part(lens, "SoulLensIxText").text;
+    check("Rebuttal reveals Parry Cooldown reduction on the innate parry ability",
+        text.includes("Parry") &&
+        text.includes("Parry Cooldown</span> → <span class=\"SoulLensDown\">Cooldown ↓") &&
+        text.includes("deadlock.wiki/Rebuttal"), text);
+}
+
+{
+    const item = data.items["diviner s kevlar"];
+    const hero = data.heroes.abrams ? data.heroes.abrams.name : "Abrams";
+    const { root, lens } = tree(item ? item.name : "Diviner's Kevlar", item ? item.cost : 0, hero);
+    load(root, data, "6913");
+    const text = part(lens, "SoulLensIxText").text;
+    check("Diviner's Kevlar reveals Ultimate Cooldown Reduction on the hero's ultimate",
+        text.includes("Ultimate Cooldown Reduction</span> → <span class=\"SoulLensDown\">Cooldown ↓") &&
+        text.includes("deadlock.wiki/Diviner%27s_Kevlar"), text);
+}
+
+{
+    const item = data.items["stamina mastery"];
+    const hero = data.heroes.abrams ? data.heroes.abrams.name : "Abrams";
+    const { root, lens } = tree(item ? item.name : "Stamina Mastery", item ? item.cost : 0, hero);
+    load(root, data, "6913");
+    const text = part(lens, "SoulLensIxText").text;
+    check("Stamina Mastery reveals Air Jump/Dash Distance on the hero's jump",
+        text.includes("Air Jump/Dash Distance</span> → <span class=\"SoulLensUp\">Air Jump Vertical Speed Percent ↑") &&
+        text.includes("deadlock.wiki/Stamina_Mastery"), text);
 }
 
 {

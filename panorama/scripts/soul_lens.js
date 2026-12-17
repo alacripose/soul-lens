@@ -1,10 +1,9 @@
-// Soul Lens: fill the mod's passive section under the built-in shop item card.
+// Soul Lens: fill the separate secondary tooltip shown beside the stock item card.
 //
-// This file is included by the mod's copy of panorama/layout/tooltips/
-// citadel_tooltip_mod_details.xml, so it runs once per hover card and shares that
-// card's context panel. It never throws into the tooltip: the stock card is the
-// game's own layout, and a missing data row, a renamed panel or a closed shop must
-// leave the card exactly as Valve drew it.
+// This file is included by panorama/layout/tooltips/soul_lens_overlay.xml, loaded
+// through Deadlock's own custom-layout tooltip overlay. It never changes the stock
+// card: it finds the visible host card (`SoulLensHost`, marked by soul_lens_host.js)
+// and renders the Soul Lens sections in its own overlay panel beside it.
 //
 // What it reads, in order:
 //   1. the card itself (`#ModView`) - item name and price, live values
@@ -197,6 +196,27 @@
             }
             return outer;
         } catch (e) { return null; }
+    }
+
+    // The main tooltip card marks itself `SoulLensHost` when soul_lens_host.js runs.
+    // It is a sibling under the outermost UI panel, not an ancestor of this overlay.
+    function findHost() {
+        var outer = outerPanel();
+        if (!outer) return null;
+        try {
+            var hits = outer.FindChildrenWithClassTraverse ? outer.FindChildrenWithClassTraverse("SoulLensHost") : null;
+            if (hits && hits.length) return hits[0];
+        } catch (e) {}
+        var queue = [outer];
+        var seen = 0;
+        while (queue.length && seen < 8000) {
+            var panel = queue.shift();
+            seen += 1;
+            if (hasClass(panel, "SoulLensHost")) return panel;
+            var next = kids(panel);
+            for (var i = 0; i < next.length; i += 1) queue.push(next[i]);
+        }
+        return null;
     }
 
     // The hero's name is a *class* (`HeroFavoritesHeaderLabel`) in the shop layout, not
@@ -699,7 +719,7 @@
         }
         var lines = groupInteractions(entries);
         if (!lines.length) { clear(); return; }
-        if (note) note.text = "live build " + ix.build + " · direction per stat · source named · transcript edges have no explicit scale field";
+        if (note) note.text = "live build " + ix.build + " · source stat → target · direction and evidence per line · transcript edges have no explicit scale field";
         if (node) node.text = lines.join("<br/>");
         setBlock(heading, true);
         setBlock(note, true);
@@ -891,10 +911,10 @@
     function start() {
         var root = null;
         try { root = $.GetContextPanel(); } catch (e) { root = null; }
-        if (!root) { log("no context panel; hover card untouched"); return; }
+        if (!root) { log("no context panel; overlay untouched"); return; }
 
         var block = byId(root, "SoulLens");
-        if (!block) { log("no SoulLens section in the layout; hover card untouched"); return; }
+        if (!block) { log("no SoulLens section in the overlay layout; overlay untouched"); return; }
 
         var document = data();
         if (!document) {
@@ -911,33 +931,36 @@
             return;
         }
 
-        // State the reading section before the card is filled, so a section that never
-        // receives a name says so instead of showing an empty block.
+        // State the reading section before the host card is found, so a section that
+        // never receives a name says so instead of showing an empty block.
         render(block, { name: "", cost: 0 }, document);
 
         var lastKey = "";
         var ticks = 0;
         function tick() {
             try {
-                var card = readCard(root);
+                var host = findHost();
+                var card = host ? readCard(host) : { name: "", cost: 0 };
                 var key = normalize(card.name) + "|" + card.cost;
-                // The card is filled after it is created, so the first few ticks see
-                // an empty name; once it holds a name the section is written, and it is
-                // rewritten only when the card is reused for another item. The slow
-                // re-render catches the one case the card cannot: the same item hovered
-                // across a hero change (a new match's shop), which must not keep the
-                // previous hero's ranking.
-                if (card.name && (key !== lastKey || ticks % 50 === 0)) {
+                // The host card is filled after it is created and is reused for each
+                // hover, so the overlay reads it every tick. It renders once the card
+                // holds a name and on a slow tick for a hero change under one item.
+                if (host && card.name && (key !== lastKey || ticks % 50 === 0)) {
                     lastKey = key;
                     render(block, card, document);
+                } else if (!host || !card.name) {
+                    if (lastKey !== "") {
+                        lastKey = "";
+                        render(block, { name: "", cost: 0 }, document);
+                    }
                 }
                 ticks += 1;
-                // The card is one panel reused for every hover and lives as long as the
-                // tooltip, so this loop is not bounded: a fixed budget froze the section on
-                // whichever item was hovered when the budget ran out.
+                // The overlay panel lives as long as the tooltip layout, so this loop
+                // is not bounded: a fixed budget froze the section after its hover.
                 $.Schedule(0.1, tick);
             } catch (e) {
                 log("tick refused: " + String(e));
+                try { $.Schedule(0.1, tick); } catch (e2) {}
             }
         }
         tick();

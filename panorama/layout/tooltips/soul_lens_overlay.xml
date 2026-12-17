@@ -1,0 +1,143 @@
+<!-- Soul Lens secondary tooltip, shown beside the stock item tooltip through
+     Deadlock's own UIShowCustomLayoutTooltip overlay manager. Native classes from
+     citadel_tooltip_mod_details.css are reused under #AbilityType_Passive so the
+     passive header, CooldownHeader ground, ModInfoLabel body and ImportantStatBox
+     tiles match the top Passive box of the stock card. -->
+<root>
+	<styles>
+		<include src="s2r://panorama/styles/citadel_base_styles.vcss" />
+		<include src="s2r://panorama/styles/tooltips/citadel_tooltip_mod_details.vcss" />
+		<include src="file://{resources}/styles/soul_lens.css" />
+	</styles>
+	<scripts>
+		<include src="file://{resources}/scripts/soul_lens_build.js" />
+		<include src="file://{resources}/scripts/soul_lens_data.js" />
+		<include src="file://{resources}/scripts/soul_lens.js" />
+	</scripts>
+	<Panel class="SoulLensOverlay" hittest="false" hittestchildren="false">
+		<Panel id="AbilityType_Passive" class="AppliedAttributes TopBottomFlow">
+			<Panel id="SoulLens" class="SoulLens TopBottomFlow" hittest="false" hittestchildren="false">
+				<Panel class="CooldownHeader LeftRightFlow">
+					<Label id="SoulLensHead" class="ActivePassiveLabel" text="Soul Lens" />
+				</Panel>
+				<Panel class="AppliedAttributesContainer TopBottomFlow SoulLensBody">
+					<Label id="SoulLensSummary" class="SoulLensSummary ModInfoLabel" html="true" text="" />
+					<Panel id="SoulLensGrid" class="StatsAppliedBackground SoulLensGrid">
+						<Panel id="SoulLensWpTile" class="ImportantStatBox SoulLensTile">
+							<Panel class="ImportantStatContent">
+								<Label id="SoulLensWp" class="SoulLensTileValue" text="" />
+								<Label class="ImportantStatType" text="Weapon Power" />
+								<Label id="SoulLensWpNote" class="ImportantStatLabel SoulLensTileNote" text="" />
+							</Panel>
+						</Panel>
+						<Panel id="SoulLensWpaTile" class="ImportantStatBox SoulLensTile">
+							<Panel class="ImportantStatContent">
+								<Label id="SoulLensWpa" class="SoulLensTileValue" text="" />
+								<Label class="ImportantStatType" text="WPA" />
+								<Label id="SoulLensWpaNote" class="ImportantStatLabel SoulLensTileNote" text="" />
+							</Panel>
+						</Panel>
+						<Panel id="SoulLensDpsTile" class="ImportantStatBox SoulLensTile">
+							<Panel class="ImportantStatContent">
+								<Label id="SoulLensDps" class="SoulLensTileValue" text="" />
+								<Label class="ImportantStatType" text="Standing DPS" />
+								<Label id="SoulLensDpsNote" class="ImportantStatLabel SoulLensTileNote" text="" />
+							</Panel>
+						</Panel>
+						<Panel id="SoulLensBuyTile" class="ImportantStatBox SoulLensTile">
+							<Panel class="ImportantStatContent">
+								<Label id="SoulLensBuy" class="SoulLensTileValue" text="" />
+								<Label class="ImportantStatType" text="Average Buy" />
+								<Label id="SoulLensBuyNote" class="ImportantStatLabel SoulLensTileNote" text="" />
+							</Panel>
+						</Panel>
+						<Panel id="SoulLensShopTile" class="ImportantStatBox SoulLensTile">
+							<Panel class="ImportantStatContent">
+								<Label id="SoulLensShop" class="SoulLensTileValue" text="" />
+								<Label class="ImportantStatType" text="Shop List" />
+								<Label id="SoulLensShopNote" class="ImportantStatLabel SoulLensTileNote" text="" />
+							</Panel>
+						</Panel>
+						<Panel id="SoulLensSlTile" class="ImportantStatBox SoulLensTile">
+							<Panel class="ImportantStatContent">
+								<Label id="SoulLensSl" class="SoulLensTileValue" text="" />
+								<Label class="ImportantStatType" text="Statlocker" />
+								<Label id="SoulLensSlNote" class="ImportantStatLabel SoulLensTileNote" text="" />
+							</Panel>
+						</Panel>
+					</Panel>
+				</Panel>
+				<Panel id="SoulLensImbue" class="SoulLensSub TopBottomFlow">
+					<Panel class="CooldownHeader LeftRightFlow">
+						<Label class="ActivePassiveLabel" text="Imbue Target" />
+					</Panel>
+					<Panel class="AppliedAttributesContainer TopBottomFlow SoulLensSubBody">
+						<Label id="SoulLensImbueName" class="SoulLensLine ModInfoLabel" text="" />
+						<Label id="SoulLensImbueTarget" class="SoulLensLine ModInfoLabel SoulLensTargetLine" text="" />
+						<Label id="SoulLensImbueNote" class="SoulLensFine" text="" />
+					</Panel>
+				</Panel>
+				<Panel id="SoulLensMatch" class="SoulLensSub TopBottomFlow">
+					<Panel class="CooldownHeader LeftRightFlow">
+						<Label class="ActivePassiveLabel" text="Matchups" />
+					</Panel>
+					<Panel class="AppliedAttributesContainer TopBottomFlow SoulLensSubBody">
+						<Label id="SoulLensMatchNote" class="SoulLensFine" text="" />
+						<Panel id="SoulLensGoodRow" class="SoulLensMatchRow LeftRightFlow">
+							<Label class="SoulLensMatchSide SoulLensUp" text="Good against" />
+							<Panel class="SoulLensMatchTier LeftRightFlow">
+								<Panel id="SoulLensGood1" class="ImportantStatBox SoulLensMatchHero">
+									<Image id="SoulLensGood1Icon" class="SoulLensMatchIcon" scaling="stretch" />
+									<Label id="SoulLensGood1Arrow" class="SoulLensMatchArrow SoulLensUp" text="" />
+								</Panel>
+								<Panel id="SoulLensGood2" class="ImportantStatBox SoulLensMatchHero">
+									<Image id="SoulLensGood2Icon" class="SoulLensMatchIcon" scaling="stretch" />
+									<Label id="SoulLensGood2Arrow" class="SoulLensMatchArrow SoulLensUp" text="" />
+								</Panel>
+								<Panel id="SoulLensGood3" class="ImportantStatBox SoulLensMatchHero">
+									<Image id="SoulLensGood3Icon" class="SoulLensMatchIcon" scaling="stretch" />
+									<Label id="SoulLensGood3Arrow" class="SoulLensMatchArrow SoulLensUp" text="" />
+								</Panel>
+							</Panel>
+						</Panel>
+						<Panel id="SoulLensBadRow" class="SoulLensMatchRow LeftRightFlow">
+							<Label class="SoulLensMatchSide SoulLensDown" text="Bad against" />
+							<Panel class="SoulLensMatchTier LeftRightFlow">
+								<Panel id="SoulLensBad1" class="ImportantStatBox SoulLensMatchHero">
+									<Image id="SoulLensBad1Icon" class="SoulLensMatchIcon" scaling="stretch" />
+									<Label id="SoulLensBad1Arrow" class="SoulLensMatchArrow SoulLensDown" text="" />
+								</Panel>
+								<Panel id="SoulLensBad2" class="ImportantStatBox SoulLensMatchHero">
+									<Image id="SoulLensBad2Icon" class="SoulLensMatchIcon" scaling="stretch" />
+									<Label id="SoulLensBad2Arrow" class="SoulLensMatchArrow SoulLensDown" text="" />
+								</Panel>
+								<Panel id="SoulLensBad3" class="ImportantStatBox SoulLensMatchHero">
+									<Image id="SoulLensBad3Icon" class="SoulLensMatchIcon" scaling="stretch" />
+									<Label id="SoulLensBad3Arrow" class="SoulLensMatchArrow SoulLensDown" text="" />
+								</Panel>
+							</Panel>
+						</Panel>
+					</Panel>
+				</Panel>
+				<Panel id="SoulLensDetail" class="SoulLensSub TopBottomFlow">
+					<Panel class="CooldownHeader LeftRightFlow">
+						<Label class="ActivePassiveLabel" text="Effective Stats" />
+					</Panel>
+					<Panel class="AppliedAttributesContainer TopBottomFlow SoulLensSubBody">
+						<Label class="SoulLensFine" text="base + this item · then every item stat" />
+						<Label id="SoulLensDetailText" class="SoulLensDetailText" html="true" text="" />
+					</Panel>
+				</Panel>
+				<Panel id="SoulLensIx" class="SoulLensSub TopBottomFlow">
+					<Panel class="CooldownHeader LeftRightFlow">
+						<Label class="ActivePassiveLabel" text="Hidden Interactions" />
+					</Panel>
+					<Panel class="AppliedAttributesContainer TopBottomFlow SoulLensSubBody">
+						<Label id="SoulLensIxNote" class="SoulLensFine" text="" />
+						<Label id="SoulLensIxText" class="SoulLensIxText" html="true" text="" />
+					</Panel>
+				</Panel>
+			</Panel>
+		</Panel>
+	</Panel>
+</root>

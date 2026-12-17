@@ -14,8 +14,9 @@ usage:
   python tools/check_live.py --base FILE     # check a saved live copy instead of S2V
 
 The comparison ignores the additions by comparing the *body* of the file: the
-`<scripts>` element, the soul_lens stylesheet include and the #SoulLens panel are
-removed from the mod copy, and the rest must equal the live file's body.
+`<scripts>` element (the host script include) is removed from the mod copy, and
+the rest must equal the live file's body. The stock card itself stays untouched;
+Soul Lens renders in the separate `soul_lens_overlay.xml` tooltip layout.
 """
 
 from __future__ import annotations

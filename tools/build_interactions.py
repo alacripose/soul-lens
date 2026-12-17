@@ -74,8 +74,42 @@ STAT_LABELS = {
     "EWeaponFalloffMaxRange": "Weapon Falloff Range",
     "ESprintSpeed": "Sprint Speed",
     "EMaxMoveSpeed": "Move Speed",
+    "EUltimateCooldown": "Ultimate Cooldown Reduction",
 }
 INVALID_STATS = {"EStatsCount", "EStatsInvalid", "None", None}
+
+# Web evidence used only to confirm what a live enum or property means. The
+# interaction itself still comes from live build data; no coefficient is taken
+# from a wiki page.
+STAT_EVIDENCE = {
+    "ELightMeleeDamage": "abilities.vdata + deadlock.wiki/Melee_Damage",
+    "EHeavyMeleeDamage": "abilities.vdata + deadlock.wiki/Melee_Damage",
+    "EParryCooldown": "abilities.vdata + deadlock.wiki/Rebuttal",
+    "EAirMoveDistanceScale": "abilities.vdata + deadlock.wiki/Stamina_Mastery",
+    "EUltimateCooldown": "abilities.vdata + heroes.vdata + deadlock.wiki/Diviner%27s_Kevlar",
+}
+WEB_EVIDENCE = {
+    "melee_damage": "https://deadlock.wiki/Melee_Damage",
+    "rebuttal": "https://deadlock.wiki/Rebuttal",
+    "parry_base_cooldown": "https://deadlock.wiki/Melee_Attack",
+    "stamina_mastery": "https://deadlock.wiki/Stamina_Mastery",
+    "diviners_kevlar": "https://deadlock.wiki/Diviner%27s_Kevlar",
+    "diviners_kevlar_history": "https://deadlock.wiki/Diviner%27s_Kevlar/Update_history",
+    "ability_cooldown": "https://deadlock.wiki/Ability_Cooldown",
+}
+ABILITY_LABELS = {
+    "citadel_ability_melee_parry": "Parry",
+    "citadel_ability_dash": "Dash",
+    "citadel_ability_sprint": "Sprint",
+    "citadel_ability_jump": "Jump",
+    "citadel_ability_jump_ratking": "Jump",
+    "citadel_ability_slide": "Slide",
+    "ability_punkgoat_slide": "Slide",
+    "citadel_ability_mantle": "Mantle",
+    "citadel_ability_zip_line": "Zip Line",
+    "citadel_ability_zipline_boost": "Zip Line Boost",
+    "citadel_ability_climb_rope": "Climb Rope",
+}
 
 # Scale functions whose class name is the only stat reference they carry.
 CLASS_STATS = {
@@ -97,6 +131,7 @@ COOLDOWN_STATS = {
     "EItemCooldown",
     "ETechCooldownBetweenChargeUses",
     "EParryCooldown",
+    "EUltimateCooldown",
 }
 
 # Item property name to the stat the player's stats screen names. Only explicit
@@ -124,6 +159,13 @@ GRANT_PROPS = {
     "WeaponDamagePerStack": "EBaseWeaponDamageIncrease",
     "BonusClipSizePercent": "EClipSizeIncrease",
     "BonusMoveSpeed": "EMaxMoveSpeed",
+    # Bonus Melee Damage feeds both light and heavy melee; the heavy-only prop
+    # feeds heavy melee only. Enum meaning confirmed by deadlock.wiki/Melee_Damage.
+    "BonusMeleeDamagePercent": ("ELightMeleeDamage", "EHeavyMeleeDamage"),
+    "BonusHeavyMeleeDamage": "EHeavyMeleeDamage",
+    "ParryCooldownReduction": "EParryCooldown",
+    "AirMoveIncreasePercent": "EAirMoveDistanceScale",
+    "UltimateCooldownReduction": "EUltimateCooldown",
 }
 PROV_GRANTS = {
     "MODIFIER_VALUE_SPRINT_SPEED_BONUS": "ESprintSpeed",
@@ -140,6 +182,10 @@ PROV_GRANTS = {
     "MODIFIER_VALUE_HEAL_AMP_REGEN_PERCENT": "EHealingOutput",
     "MODIFIER_VALUE_WEAPON_DAMAGE_INCREASE": "EBaseWeaponDamageIncrease",
     "MODIFIER_VALUE_MOVEMENT_SPEED_MAX": "EMaxMoveSpeed",
+    "MODIFIER_VALUE_MELEE_DAMAGE_INCREASE": ("ELightMeleeDamage", "EHeavyMeleeDamage"),
+    "MODIFIER_VALUE_PARRY_COOLDOWN_REDUCTION_FIXED": "EParryCooldown",
+    "MODIFIER_VALUE_AIR_MOVE_DISTANCE_INCREASE_PERCENT": "EAirMoveDistanceScale",
+    "MODIFIER_VALUE_ULTIMATE_COOLDOWN_REDUCTION_PERCENTAGE": "EUltimateCooldown",
 }
 
 TRANSCRIPT_SPAN = "00:01:48,720-00:02:02,759"
@@ -172,6 +218,18 @@ def humanize(value: str) -> str:
     value = re.sub(r"([a-z0-9])([A-Z])", r"\1 \2", value or "")
     value = value.replace("_", " ").strip()
     return value[:1].upper() + value[1:] if value else value
+
+
+def ability_name(key: str, loc: dict[str, str]) -> str:
+    if loc.get(key):
+        return loc[key]
+    if key in ABILITY_LABELS:
+        return ABILITY_LABELS[key]
+    if key.startswith("citadel_weapon_") or key == "ability_deadpack_primary_weapon_charge":
+        return "Primary Weapon"
+    if key.startswith("ability_melee_") or key.startswith("citadel_ability_melee_"):
+        return "Melee"
+    return humanize(str(key).replace("ability_", ""))
 
 
 def stat_label(stat: str) -> str:
@@ -258,10 +316,19 @@ def collect_from_props(
                 "kind": kind,
                 "dir": direction(stat, name),
                 "value": prop.get("m_strValue"),
-                "evidence": "abilities.vdata",
+                "evidence": STAT_EVIDENCE.get(stat, "abilities.vdata"),
                 "ref": f"{block_key}.m_mapAbilityProperties.{name}",
             })
     return out
+
+
+def add_grant(out: dict[str, list[str]], stats: object, name: str) -> None:
+    """Record one prop under one stat or every stat in a tuple/list."""
+    if isinstance(stats, (tuple, list)):
+        for stat in stats:
+            out.setdefault(str(stat), []).append(name)
+    elif isinstance(stats, str) and stats:
+        out.setdefault(stats, []).append(name)
 
 
 def item_grants(block: dict, loc: dict[str, str]) -> dict[str, list[str]]:
@@ -305,7 +372,7 @@ def item_grants(block: dict, loc: dict[str, str]) -> dict[str, list[str]]:
             else:
                 stat = PROV_GRANTS[provided]
         if stat:
-            out.setdefault(stat, []).append(name)
+            add_grant(out, stat, name)
     return {key: sorted(set(values)) for key, values in out.items()}
 
 
@@ -387,13 +454,11 @@ def main() -> int:
         bound = hero_value.get("m_mapBoundAbilities") or {}
         abilities_out = []
         for slot in sorted(bound):
-            if not slot.startswith("ESlot_Signature_"):
-                continue
             ability_key = bound[slot]
             block = abilities.get(ability_key)
             if not isinstance(block, dict):
                 continue
-            name = loc.get(ability_key) or humanize(str(ability_key).replace("ability_", ""))
+            name = ability_name(str(ability_key), loc)
             entries = collect_from_props(
                 ability_key, block.get("m_mapAbilityProperties"), name, "ability", loc
             )
@@ -425,13 +490,34 @@ def main() -> int:
                         "upgrade_type": prop_upgrade.get("m_eUpgradeType"),
                         "dir": direction(stat, prop_name),
                         "value": base_prop.get("m_strValue") if isinstance(base_prop, dict) else None,
-                        "evidence": "abilities.vdata",
+                        "evidence": STAT_EVIDENCE.get(stat, "abilities.vdata"),
                         "ref": f"{ability_key}.m_vecAbilityUpgrades[{index}].m_vecPropertyUpgrades.{prop_name}",
+                    })
+            # Diviner's Kevlar grants Ultimate Cooldown Reduction; the vdata has no
+            # EUltimateCooldown stat enum, so the target is the hero's ultimate
+            # (ESlot_Signature_4) and the changed property is its AbilityCooldown.
+            if str(slot) == "ESlot_Signature_4":
+                cd_prop = (block.get("m_mapAbilityProperties") or {}).get("AbilityCooldown")
+                cd_value = num_value(cd_prop.get("m_strValue")) if isinstance(cd_prop, dict) else None
+                if isinstance(cd_prop, dict) and cd_value is not None and cd_value > 0:
+                    entries.append({
+                        "stat": "EUltimateCooldown",
+                        "stat_label": stat_label("EUltimateCooldown"),
+                        "prop": "AbilityCooldown",
+                        "prop_label": prop_label("AbilityCooldown", cd_prop, loc),
+                        "owner": ability_key,
+                        "owner_name": name,
+                        "kind": "ability",
+                        "dir": direction("EUltimateCooldown", "AbilityCooldown"),
+                        "value": cd_prop.get("m_strValue"),
+                        "evidence": STAT_EVIDENCE["EUltimateCooldown"],
+                        "ref": f"{ability_key}.m_mapAbilityProperties.AbilityCooldown (ESlot_Signature_4 ultimate)",
                     })
             abilities_out.append({
                 "name": name,
                 "class_name": ability_key,
-                "slot": int(slot.rsplit("_", 1)[1]),
+                "slot": int(slot.rsplit("_", 1)[1]) if str(slot).startswith("ESlot_Signature_") else None,
+                "slot_name": slot,
                 "entries": entries,
             })
         scalings = []
@@ -544,7 +630,7 @@ def main() -> int:
         })
         special_added.append(special)
 
-    sources: dict[str, dict] = {
+    sources: dict[str, object] = {
         "abilities": {
             "path": "scripts/abilities.vdata",
             "sha256": sha256_file(abilities_path),
@@ -559,6 +645,7 @@ def main() -> int:
             "span": TRANSCRIPT_SPAN,
             "sha256": None,
         },
+        "web_evidence": WEB_EVIDENCE,
     }
     if args.transcript:
         transcript_path = pathlib.Path(args.transcript)
@@ -571,6 +658,10 @@ def main() -> int:
         "items_with_incoming": sum(1 for row in out_items.values() if row["incoming"]),
         "heroes": len(out_heroes),
         "abilities": sum(len(hero["abilities"]) for hero in out_heroes.values()),
+        "signature_abilities": sum(
+            1 for hero in out_heroes.values() for ability in hero["abilities"]
+            if str(ability.get("slot_name", "")).startswith("ESlot_Signature_")
+        ),
         "hero_base_entries": sum(
             1 for hero in out_heroes.values() for ability in hero["abilities"]
             for entry in ability["entries"] if entry["kind"] == "ability"
@@ -578,6 +669,14 @@ def main() -> int:
         "hero_upgrade_entries": sum(
             1 for hero in out_heroes.values() for ability in hero["abilities"]
             for entry in ability["entries"] if entry["kind"] == "ability_upgrade"
+        ),
+        "ultimate_entries": sum(
+            1 for hero in out_heroes.values() for ability in hero["abilities"]
+            for entry in ability["entries"] if entry["stat"] == "EUltimateCooldown"
+        ),
+        "melee_scaling_entries": sum(
+            1 for hero in out_heroes.values() for ability in hero["abilities"]
+            for entry in ability["entries"] if entry["stat"] in ("ELightMeleeDamage", "EHeavyMeleeDamage")
         ),
         "hero_scalings": sum(len(hero["scalings"]) for hero in out_heroes.values()),
         "special_edges": len(special_added),
