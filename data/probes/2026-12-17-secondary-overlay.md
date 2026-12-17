@@ -111,11 +111,18 @@ card staying short?
   bytes, SHA-256 same `22862b…`, identical True; mount line already present in
   `gameinfo.gi` (backup `gameinfo.gi.soul-lens-bak`). Deadlock was not running;
   no process held the VPK.
-- Public release: tag `v0.3.0` triggers `.github/workflows/ci.yml`; release
-  `https://github.com/alacripose/soul-lens/releases/tag/v0.3.0` publishes
-  `pak01_dir.vpk`; published digest must equal the built/installed
-  `22862bf0081858bba5d23167fa18d8830eee4f1a110cb2dd6badf94342c5514c` (verified
-  against the GitHub release asset after CI completes).
+- Public release: PR #4 (`https://github.com/alacripose/soul-lens/pull/4`) merged
+  by Buffy at `4c6bcce1368e2a0fae1bda1c67e9e141242e0df6`; issue #3 closed
+  2026-12-17T11:47:46Z. Tag `v0.3.0` pushed on the merge commit; tag CI run
+  `https://github.com/alacripose/soul-lens/actions/runs/50045676776` shows
+  `gate` success and `release` success. Release
+  `https://github.com/alacripose/soul-lens/releases/tag/v0.3.0` published
+  2026-12-17T11:48:29Z with asset `pak01_dir.vpk`, 7,090,157 bytes, GitHub
+  digest `sha256:22862bf0081858bba5d23167fa18d8830eee4f1a110cb2dd6badf94342c5514c`.
+  The downloaded public asset was hashed locally: its SHA-256 is
+  `22862bf0081858bba5d23167fa18d8830eee4f1a110cb2dd6badf94342c5514c`, identical
+  to `dist/soul_lens/pak01_dir.vpk` and the installed
+  `game/citadel/addons/soul_lens/pak01_dir.vpk` (all 7,090,157 bytes).
 
 ## What was not done / unconfirmed
 

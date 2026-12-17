@@ -322,8 +322,12 @@ and pull requests. A pushed `v*` tag publishes a GitHub release with the built
 
 ## Evidence
 
-- Ticket `T-BUFFY-0012`, GitHub issue `alacripose/soul-lens#3`, branch
-  `soul-lens-overlay-release`, PR opened and merged by Buffy, tag `v0.3.0`.
+- Ticket `T-BUFFY-0012`, GitHub issue `alacripose/soul-lens#3` (closed
+  2026-12-17T11:47:46Z), branch `soul-lens-overlay-release`, PR #4
+  (`https://github.com/alacripose/soul-lens/pull/4`) opened and merged by Buffy
+  at `4c6bcce1368e2a0fae1bda1c67e9e141242e0df6`, tag `v0.3.0`, tag CI run
+  `https://github.com/alacripose/soul-lens/actions/runs/50045676776` (gate
+  success, release success).
 - Live layout check: `python tools/check_live.py --base …` → `details layout matches
   the installed build (6913): c8d20e5e74d6233313f37e9f764ddc4c`.
 - CSDK compile: 7 inputs compiled, 0 failed; S2V packed 12 files (7,090,157 bytes)
@@ -335,8 +339,10 @@ and pull requests. A pushed `v*` tag publishes a GitHub release with the built
   `Game			citadel/addons/soul_lens` present in `gameinfo.gi` (backup
   `gameinfo.gi.soul-lens-bak`).
 - Public release: `https://github.com/alacripose/soul-lens/releases/tag/v0.3.0`
-  with asset `pak01_dir.vpk`; the published digest matches the built and installed
-  VPK.
+  published 2026-12-17T11:48:29Z with asset `pak01_dir.vpk`, 7,090,157 bytes;
+  GitHub asset digest, the downloaded asset SHA-256, the built dist VPK and the
+  installed VPK are all
+  `22862bf0081858bba5d23167fa18d8830eee4f1a110cb2dd6badf94342c5514c`.
 - In-game hover: not viewed in this pass. Deadlock was closed and computer use was
   unavailable; the real layout check, CSDK compile, VPK verification, dual
   host/overlay test harness and browser layout witness are the proof recorded here.
